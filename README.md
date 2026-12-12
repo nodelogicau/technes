@@ -258,6 +258,11 @@ NOT change, add, rename or remove any of its files, `SKILL.md` and
 file or the reasons, is a new version. A claim found later to support a skill
 goes in the next version's `technes.yaml`.
 
+A version is **written** once it is *shared*: in a history that others read or
+build on. With git, that is the branch that others branch from. Until then
+whoever wrote it MAY change it, and corrects or drops the acts that name its old
+digest, as [*Acts are only ever added*](#act) allows.
+
 A workspace keeps each version at
 
 ```
@@ -302,8 +307,10 @@ count a superseded version's entries as reasons of the version that replaced
 it.
 
 (Informative: two branches that each write `v2` collide on the same path, and
-the merge shows it. The later branch renumbers its version, and rewrites the
-version's acts to name the new path and digest, before it merges.)
+the merge shows it. The later branch renumbers its version before it merges. Its
+`supersedes` changes, so its files do too, and the acts about it are dropped and
+written again for the new path and digest. The person's own act is not written
+again for them: what they decided about was other files, so they decide again.)
 
 #### Renaming, merging and splitting
 
@@ -460,8 +467,10 @@ because a converted file has a different digest.)
 
 In a workspace, a validator MUST report a version reference, in an act or in
 `supersedes`, whose path is not in the workspace, or whose digest is not that of
-the files there. The second means that the files were changed after the
-reference was written.
+the files there. Each is a breach. The second means that the files were changed
+after the reference was written, or that the reference was wrong when written.
+Nothing in the workspace tells the two apart, so a writer checks its references
+before it shares them. Files that were changed are put back as they were.
 
 A validator that checks a skill on its own, outside any workspace, has nowhere
 to look. It MUST check the form of the skill's `supersedes`, and report the
@@ -526,8 +535,24 @@ Writers SHOULD write fields in the order of the table and mint ids with a
 monotonic counter. Readers MUST accept any order, and MUST ignore a field the
 profile does not define.
 
-**Acts are only ever added.** A writer MUST NOT edit, move or remove an act. A
-mistaken act is answered by another act.
+**A file that isn't well formed is not an act.** A file under `acts/` is an act
+only when it has the form above, it is [where its id puts it](#sharding), its
+`timestamp` is no more than 24 hours later than now, and its id was not minted
+two or more months after the current month. A reader MUST NOT count any other
+file there as an act, and a validator MUST report it as a breach. (A `timestamp`
+far ahead would otherwise outrank everything the person decides until that date.)
+
+**Acts are only ever added.** Once an act is shared, as a
+[version](#versions) is, a writer MUST NOT edit, move or remove it. A mistaken
+act is answered by another act. Until it is shared, whoever wrote it MAY correct
+or drop it. A harness MUST NOT change what the person's own act says, or which
+files it is about.
+
+A file that is not an act never gave a version a standing, so it MAY be removed
+at any time, and removing it is how the breach is put right. Once it is shared
+it MUST NOT be corrected in place, because that would bring into effect a change
+of standing that nobody had seen take effect. If the act is still meant, whoever
+meant it writes a new one.
 
 A writer SHOULD write a version's first act, usually `drafted`, when it writes
 the version. Until an act or a later version names its digest, nothing in the
@@ -535,20 +560,29 @@ workspace can show that the version's files have changed.
 
 ### Current standing
 
+**Standing is for the files an act names.** A version's acts are those whose
+`skill` gives both its path and the [digest](#version-references) of the files
+there now. An act that gives the path with another digest is about other files.
+It gives the files there no standing, and has no bearing on later acts about
+them. A reader MUST NOT present files as `standing` because an act made other
+files at that path `standing`.
+
 A version's acts are read in order of `timestamp` and, when two are equal, of
 `id`. Whether an act is valid can depend on the acts before it (see [Whose act
 it is](#whose-act-it-is)), so each is checked in turn against the valid acts
 before it, and a reader MUST skip an invalid one. The version's current
 standing is that of its latest valid act.
 
-A reader asked for a version's history MUST give every act, in that order, with
-its `source` and `timestamp`, and MUST mark the invalid ones.
+A reader asked for a version's history MUST give every act that names its path,
+in that order, with its `source` and `timestamp`, and MUST mark those that are
+invalid and those that are about other files.
 
 A version with no valid act has no standing. A reader reports it so, and MUST
 NOT present it as standing practice.
 
 Each version's standing is its own. More than one version of a skill may be
-`standing` at once, and a reader that offers only one offers the newest.
+`standing` at once, and a reader that offers only one MUST offer the one with the
+highest version number.
 
 ### Whose act it is
 
@@ -580,9 +614,18 @@ that the person has not decided about. They MUST NOT make a version `standing`,
 or change the standing of one the person has decided about, except under a
 policy the person set.
 
-A validator MUST report an act that breaks either of the first two rules as
-invalid. When the act follows a decision, the report names that decision as
-well.
+An act that breaks either of the first two rules is **invalid**. It has no
+effect: it gives no standing, and later acts are judged as if it weren't there.
+It stays in the workspace as part of the history. A validator MUST report it as
+a warning, not a breach, and when it follows a decision MUST name the latest one
+before it.
+
+(Informative: it is only a warning because correct writers can produce one. The
+person makes a version `standing` on one branch, a harness that can't see that
+puts it on `trial` on another, and the merge makes the second act invalid. Since
+no act is removed, a breach would leave the workspace invalid for good. A project
+that wants to stop a harness from trying can refuse a change that adds such a
+warning.)
 
 (Informative: a harness that finds a `standing` skill failing doesn't need an
 act to respond. Standing says what the practice is, not that it must be
@@ -756,13 +799,15 @@ sealed month holds. A rebuild or a validator compares a directory listing with
 that count, and needs to open a file only when they differ. A difference means
 that a branch open across two or more month boundaries has added acts to a
 sealed month, or that an act was removed. Validation then fails, naming the
-files. Late acts are given new ids, and keep their `timestamp`, before the
-branch is merged.
+files. Late acts are given new ids before the branch is merged. Everything else
+in them stays as it was, their `timestamp` included, so a harness may do this for
+the person's own acts too.
 
 **A future id is a broken clock.** A validator warns on an id or a `timestamp`
-later than now, and fails on an id minted two or more months after its own
-current month, because such an id would seal the month every correct writer is
-writing to.
+later than now. It fails on a `timestamp` more than 24 hours later, and on an id
+minted two or more months after its own current month, because such an id would
+seal the month every correct writer is writing to. Either way [the file is not an
+act](#act).
 
 Skills are not sharded. A version's path is given by its name and number, and
 its files are never modified in any month.
@@ -808,7 +853,9 @@ root gains that segment's `path` and `count`, the number of files in the
 month's directory. A segment never changes once written. A sealed month with no
 acts has no segment. A rebuild writes the root and any segment that is missing,
 and MUST NOT rewrite one that exists: when a segment and its month disagree it
-fails, as validation does.
+fails, as validation does. It MUST NOT write the segment of a month that holds a
+file that is [not an act](#act), and names the file instead, so that the file can
+still be removed.
 
 Two branches that each add an act both change `index.yaml`. The conflict is
 resolved by rebuilding it, never by hand.
@@ -961,7 +1008,7 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md), and they are not settled yet.
+[its feedback](cli/SPEC-FEEDBACK.md). Eight are settled, and 33 are still open.
 
 One other question is open:
 
