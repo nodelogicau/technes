@@ -124,7 +124,8 @@ Three roles conform separately, and one implementation may fill any of them:
 - A **validator** checks a skill, or a workspace and every skill in it. It MUST
   report each breach of a rule that can be checked from the files, naming the
   file, and MUST NOT change any file. It MUST NOT fail a skill because a
-  reference in it can't be resolved.
+  reference in it can't be resolved, except a [version
+  reference](#version-references) to a version that should be in the workspace.
 
 A skill or a workspace is *valid* when a validator has no breach to report. A
 warning is not a breach.
@@ -198,6 +199,7 @@ drawn_from:
 | `rests_on` | yes | A list of references to the claims the skill relies on. May be empty. |
 | `drawn_from` | yes | A list of references to the episodes the skill was learned from: records of what happened, in any form. May be empty. |
 | `supersedes` | when the version replaces another | A [version reference](#version-references) to the version this one replaces, or a list of them when it replaces two or more. |
+| `adapted_from` | when the version was made from a skill it does not replace | A reference to that skill, or a list of them when there are two or more. See [Skills from elsewhere](#skills-from-elsewhere). |
 
 The file MUST be present, and MUST hold both lists even when they are empty. An
 empty list says that no reason was recorded, which a reader can report; a
@@ -357,6 +359,60 @@ and both can be. An implementation can point this out and offer the two as one
 step, provided it writes an act for each. A rename is undone in the same way, by
 a new version under the old name that supersedes the new one.)
 
+#### Skills from elsewhere
+
+Many skills are copied or adapted from one that somebody else wrote. A version
+made from a skill that it does not replace MUST name that skill under
+`adapted_from`. The two fields say different things: `supersedes` says *use this
+instead of that*, and `adapted_from` says *this was made from that*, which
+carries on where it was.
+
+`search-papers/v1`, adapted from a published skill:
+
+```yaml
+rests_on:
+  - clm_01a24426-e78b-7e8e-8dbd-9d7381e74ef5
+drawn_from: []
+adapted_from: https://example.com/skills/paper-search@sha256:…
+```
+
+Each entry is a reference like those in `rests_on`: a URI where one is known,
+otherwise an identifier, and opaque to a validator. `adapted_from` MUST be a
+string when it names one skill and a list when it names two or more, and MUST
+be absent when there is none. A writer that has all the original's files SHOULD
+end the entry with `@` and their [version digest](#version-references), which
+can be computed for any skill. What a URL returns can change, and the digest
+says exactly what was copied.
+
+**A skill brought in is a new version here.** This holds even when nothing in it
+was changed. A writer that brings a skill into a workspace:
+
+- MUST give it the next version number its name has in this workspace, whatever
+  it had before. If the workspace already has a skill of that name, the new
+  version supersedes the last one, as any version does. A skill that shouldn't
+  replace it needs another name.
+- MUST give it the [declaration](#declaration) and a `technes.yaml` of its own.
+- MUST NOT carry over the original's `supersedes`, which names versions that
+  are somewhere else.
+- MUST carry over an entry of the original's `rests_on` or `drawn_from` only
+  where the new version relies on it. The rest can still be found through
+  `adapted_from`.
+
+**Nothing comes with it.** The new version has no standing until an act in this
+workspace gives it one, whatever standing the original had in another. When the
+original changes or disappears, the version stays as it is, and a reader MUST
+NOT report it as [stale](#staleness): no reason was withdrawn. Taking in an
+update is a new version, which names the newer original under `adapted_from`. A
+version that takes in nothing new doesn't repeat the field.
+
+**Lineage includes it.** A reader that gives a version's lineage MUST give the
+`adapted_from` of every version it reaches, so that a skill's source can still
+be found after it has been revised.
+
+The same field serves inside a workspace, for a skill based on another that
+stays in use. The entry is then a version reference, such as
+`search-web/v3/search-web@sha256:…`.
+
 #### Version references
 
 A version is identified by its skill path together with a digest of its files,
@@ -402,10 +458,14 @@ for it, so a host can compute the version digest of a served skill from its
 ending conversion for `skills/`, with `skills/** -text` in `.gitattributes`,
 because a converted file has a different digest.)
 
-A validator MUST report a version reference, in an act or in `supersedes`,
-whose path is not in the workspace, or whose digest is not that of the files
-there. The second means that the files were changed after the reference was
-written.
+In a workspace, a validator MUST report a version reference, in an act or in
+`supersedes`, whose path is not in the workspace, or whose digest is not that of
+the files there. The second means that the files were changed after the
+reference was written.
+
+A validator that checks a skill on its own, outside any workspace, has nowhere
+to look. It MUST check the form of the skill's `supersedes`, and report the
+versions named there as unresolved, not as a breach.
 
 ---
 
@@ -817,6 +877,13 @@ profile.
 - **Provenance isn't trust.** The extension treats served skills as untrusted
   input, and technes doesn't change that. A skill can name a claim that does
   not exist, or one that doesn't support it.
+- **A skill that came from a server.** When one is brought into a workspace, its
+  `skill://` URI alone doesn't say where it came from, because two servers can
+  use the same one. `adapted_from` should name the server as well, or give the
+  URL of the skill's source. Bringing it in is writing a version, so a harness
+  may put it on `trial` without asking. That says nothing about whether it is
+  safe to run: the host's approval and its handling of untrusted content apply
+  as before.
 
 ---
 
@@ -856,11 +923,6 @@ skill or workspace invalid.
 
 Open questions:
 
-- **Skills from elsewhere.** How a skill copied or adapted from outside the
-  workspace says where it came from is open. `supersedes` doesn't fit: the
-  original isn't in the workspace, and isn't replaced. A copied skill can also
-  arrive with a `supersedes` that names versions the workspace doesn't have,
-  which a validator reports.
 - **More than one person.** A workspace has one `person`. Whose act makes a
   skill the standing practice of a team is open.
 - **How a harness records its own uses.** This is

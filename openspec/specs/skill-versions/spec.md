@@ -73,6 +73,17 @@ Superseding a version SHALL NOT change its standing, and SHALL NOT give the new 
 - **WHEN** a claim named by a superseded version, and not by the version that superseded it, is retracted
 - **THEN** the superseded version is stale and the newer one is not
 
+### Requirement: A superseded version is in the workspace
+In a workspace, every version named under `supersedes` SHALL be present in that workspace, and a validator SHALL report one that is not. A validator that checks a skill outside a workspace SHALL check the form of its `supersedes`, and SHALL report a version it cannot look up as unresolved rather than as not conforming.
+
+#### Scenario: A superseded version is missing from its workspace
+- **WHEN** a validator checks a workspace in which `v2` names a `v1` that is not there
+- **THEN** it reports the missing version as an error
+
+#### Scenario: A copied skill is checked on its own
+- **WHEN** a validator checks a skill directory that is in no workspace and whose `supersedes` names a version it cannot look up
+- **THEN** it reports the reference as unresolved and does not fail the skill for it
+
 ### Requirement: A version is identified by its path and content
 A version SHALL be identified by the skill's path together with a digest of its files, so that two versions of a skill with the same `name` are distinguishable.
 
