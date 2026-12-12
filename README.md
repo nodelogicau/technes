@@ -950,10 +950,9 @@ first, and stands without the rest of the family.
 
 ## Status
 
-This is a draft. No version is declared, and no implementation exists. The
-examples say `technes/0.1` because that is the version this text is meant to
-become. Until it is declared, the text may change in ways that make an earlier
-skill or workspace invalid.
+This is a draft, and no version is declared. The examples say `technes/0.1`
+because that is the version this text is meant to become. Until it is declared,
+the text may change in ways that make an earlier skill or workspace invalid.
 
 `technes/0.1` will be declared once a validator has been built from this text
 and the Agent Skills specification alone, and every question it raised about
@@ -961,7 +960,10 @@ the text has been settled. This text decides what the profile requires. Where a
 validator differs from it, either the validator is wrong or the text needs to
 change.
 
-One question is open:
+That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
+[its feedback](cli/SPEC-FEEDBACK.md), and they are not settled yet.
+
+One other question is open:
 
 - **How a harness records its own uses.** This is
   [a question for episodes](https://github.com/nodelogicau/episodes/issues/53),

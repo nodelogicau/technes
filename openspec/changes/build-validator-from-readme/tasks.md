@@ -30,14 +30,14 @@
 
 - [x] 4.1 Copy the result into `cli/`, without the copy of the README, and with
   the maintainer's agreement commit it as the builder left it.
-- [ ] 4.2 Turn the scenarios in `openspec/specs/` that concern validation,
+- [x] 4.2 Turn the scenarios in `openspec/specs/` that concern validation,
   standing or lineage into tests in `cli/`.
-- [ ] 4.3 Record each disagreement as a fault in the text or in the validator,
+- [x] 4.3 Record each disagreement as a fault in the text or in the validator,
   and correct the validator's own.
 
 ## 5. Report
 
 - [ ] 5.1 Go through the feedback with the maintainer, and with their agreement
   raise each item as an issue on this repository.
-- [ ] 5.2 *Status*: name the validator and link to `cli/` and its feedback.
-- [ ] 5.3 `openspec validate build-validator-from-readme --strict`.
+- [x] 5.2 *Status*: name the validator and link to `cli/` and its feedback.
+- [x] 5.3 `openspec validate build-validator-from-readme --strict`.
