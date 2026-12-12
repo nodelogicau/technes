@@ -37,4 +37,4 @@
   and without `skills-ref`.
 - [x] 3.2 Each scenario in the deltas can be answered from the README alone.
 - [x] 3.3 `openspec validate settle-what-a-validator-checks --strict`.
-- [ ] 3.4 With the maintainer's agreement, close issue #2 once this is on `main`.
+- [x] 3.4 With the maintainer's agreement, close issue #2 once this is on `main`.
