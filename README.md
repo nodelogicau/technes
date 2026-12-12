@@ -1,0 +1,791 @@
+# technes
+
+*technes*: crafts, from the Greek *techne*, the know-how that comes with its
+reasons.
+
+An open profile of [Agent Skills](https://agentskills.io/specification) for
+procedural memory that keeps its reasons. A harness writes and revises skills
+as it learns to use its tools; technes says how each skill points at the
+claims it rests on and the episodes it was drawn from, how one version
+supersedes another, and how a skill becomes standing practice only on the
+person's word.
+
+> **Draft.** No version of the profile is declared yet. This text describes
+> what `technes/0.1` is meant to be, and may change until it is declared; see
+> [Status](#status).
+
+---
+
+## The Problem
+
+Harnesses now write their own skills. One that finds a search tool returning
+only its first hundred results writes that down as a step to follow, and
+follows it next time. Skills are easy to copy, and the
+[MCP Skills extension](https://modelcontextprotocol.io/seps/2640-skills-extension)
+serves them from one host to another. This is procedural memory, and it is
+accumulating without its reasons.
+
+A skill says what to do. It doesn't say why, what experience taught it, or who
+decided that this is how things are done. Three things go wrong as a result:
+
+- **Nothing notices when the reason goes.** The search tool gains a cursor, the
+  belief about it is withdrawn, and the skill built on that belief carries on,
+  the way a habit outlives its reason.
+- **The person can't see why.** Someone who delegated the work no longer
+  practises it. If they also can't find out why the harness does it this way,
+  they can't step in when it fails.
+- **Nobody decided.** A harness's first attempt and a practice the person
+  settled on look the same on disk.
+
+---
+
+## Purpose
+
+technes is **a way back from a skill to its reasons**. It adds three things to
+a skill, and leaves the skill itself as it was:
+
+| | Where it is kept | Who writes it |
+|---|---|---|
+| **Reasons**: what the skill rests on and was drawn from | in the skill, as references | whoever writes the version |
+| **Versions**: what replaced what | in the skill, as a reference | whoever writes the version |
+| **Standing**: whether this is how things are done | outside the skill, as acts | the person, for the step that matters |
+
+It is a profile, not a format for skills. A conforming skill is an ordinary
+Agent Skill to anything that has never heard of technes.
+
+---
+
+## The Approach
+
+**A skill needs its reasons, not a new form.** [*Forgetting*
+§8](https://forgetting.fyi/#procedural) argues that a harness's skills are its
+procedural memory, and that, like a person's habits, they need a way back to
+their reasons rather than a format of their own. A skill is know-how, a
+sequence of steps and choices, and is neither true nor false. The rules of
+thumb it follows *are* true or false, so they are claims, kept where claims are
+kept. [§9](https://forgetting.fyi/#episode-to-habit) describes the chain that
+makes this work: something happens, it happens again, a rule of thumb forms,
+and the rule becomes a way of acting. Each step can be let go of because the
+store keeps the citation back to the one before. technes writes down the last
+of those citations.
+
+**A harness may draft; the person decides.** A harness can write a skill and
+try it without asking. Making it standing practice is the person's act, or an
+act under a policy the person set. The paper calls this avowal over
+attribution: a practice is the person's because they took it up, not because
+something observed that they seem to have it.
+
+**What was approved is what runs.** A version never changes once it is
+written, and neither do the reasons it gives. A better step or a newly found
+reason is a new version. So a skill can't quietly gain a justification it did
+not have when the person approved it.
+
+**Quiet until breakdown.** When a claim a skill rests on is withdrawn, the
+skill is reported as stale. Nothing else happens to it. Whether the practice
+should go too is for the person to judge.
+
+---
+
+## Conformance
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted
+as described in [BCP 14](https://www.rfc-editor.org/info/bcp14)
+([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119),
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they
+appear in all capitals.
+
+[The Skill](#the-skill), [Standing](#standing), [Staleness](#staleness) and
+[File Layout](#file-layout) are normative, except where a passage is marked
+informative. Every other section is informative.
+
+**The profile stands alone.** An implementation conforms by implementing the
+normative sections and the
+[Agent Skills specification](https://agentskills.io/specification), with no
+code, data or workspace from any other format. Where the normative text says
+*claim* or *episode*, it means only this:
+
+- a **claim** is a statement, recorded somewhere, that whoever keeps it may
+  later withdraw;
+- an **episode** is a record, kept somewhere, of something that happened.
+
+How either is recorded is outside the profile.
+
+**It changes nothing it builds on.** The profile defines no Agent Skills
+frontmatter field, no MCP method, and no change to either.
+
+Three roles conform separately, and one implementation may fill any of them:
+
+- A **writer** writes versions and acts. It MUST write only what the normative
+  sections allow, including the rules that no validator can check.
+- A **reader** reads skills and their standing. It MUST derive a version's
+  standing as [Current standing](#current-standing) says, and report staleness
+  as [Staleness](#staleness) says.
+- A **validator** checks a skill, or a workspace and every skill in it. It MUST
+  report each breach of a rule that can be checked from the files, naming the
+  file, and MUST NOT change any file. It MUST NOT fail a skill because a
+  reference in it can't be resolved.
+
+A skill or a workspace is *valid* when a validator has no breach to report. A
+warning is not a breach.
+
+---
+
+## The Skill
+
+A conforming skill is a directory that is a valid Agent Skill, declares the
+profile in its `SKILL.md`, and carries a `technes.yaml` at its root:
+
+```
+search-web/
+  SKILL.md
+  technes.yaml
+```
+
+It may hold any other files Agent Skills allows.
+
+### Declaration
+
+A skill declares the profile in its frontmatter `metadata`, under the key
+`technes`. This is the whole of `SKILL.md` for the example used throughout
+this document:
+
+```markdown
+---
+name: search-web
+description: Search the web and collect every result, not just the first page. Use when a question needs a complete list of results rather than one good answer.
+metadata:
+  technes: "technes/0.1"
+---
+
+# Search the web
+
+1. Run the search with the narrowest query that still covers the question.
+2. Count the results. If there are exactly 100, assume there are more: the
+   tool stops there and does not say so.
+3. Split the query by date range and repeat until every part returns fewer
+   than 100.
+4. Merge the parts and remove duplicates by URL.
+```
+
+The value MUST be a string of the form `technes/<version>`, where `<version>`
+is the version of the profile the skill follows: two decimal integers joined by
+a dot. It is a string because Agent Skills makes `metadata` a map from string
+keys to string values.
+
+- A skill whose `metadata` has no `technes` key is an ordinary Agent Skill. A
+  reader MUST NOT apply any rule of this profile to it.
+- A reader that meets a version it does not implement MUST report the version,
+  and otherwise treats the skill as an ordinary Agent Skill.
+- A conforming skill MUST pass Agent Skills validation as it stands. Nothing in
+  this profile requires a field, value or directory that Agent Skills
+  disallows.
+
+### `technes.yaml`
+
+The skill's reasons are in `technes.yaml`, beside `SKILL.md`:
+
+```yaml
+rests_on:
+  - clm_01a24426-e78b-7e8e-8dbd-9d7381e74ef5
+drawn_from:
+  - epi_01a234f2-1f3a-70c5-b48f-c209128b2f33
+  - epi_01a2432f-4304-7181-a54c-66175d9dc9f8
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `rests_on` | yes | A list of references to the claims the skill relies on. May be empty. |
+| `drawn_from` | yes | A list of references to the episodes the skill was learned from. May be empty. |
+| `supersedes` | when the version replaces another | A [version reference](#version-references) to the version this one replaces. |
+
+The file MUST be present, and MUST hold both lists even when they are empty. An
+empty list says that no reason was recorded, which a reader can report; a
+missing file says nothing, and a validator MUST report a skill that declares
+the profile without one as not conforming.
+
+**Entries are references, never copies.** Each entry is a string: a URI where
+one is known, and otherwise an identifier that names the claim or episode to
+whoever wrote it. A validator MUST reject an entry that is not a string or is
+empty. It MUST treat what a string refers to as opaque: it checks neither its
+form nor whether it resolves. A writer MUST NOT put a claim's statement, an
+episode's content, or a quote from either anywhere in the file, comments
+included. A copy would go on saying what the original no longer does.
+
+**A skill points at claims; it does not have evidence.** `rests_on` is an
+informal pointer. It does not make the skill a conclusion drawn from those
+claims, because a skill is a procedure and concludes nothing. What supports
+each claim is recorded with the claim.
+
+**Field order.** Writers SHOULD write fields in the order of the table, and
+readers MUST accept any order. Readers MUST ignore a key the profile does not
+define. A skill's `technes.yaml` MUST NOT have a `workspace` key, which is what
+marks the [workspace file](#technesyaml-at-the-workspace-root) of the same
+name.
+
+### Versions
+
+**A version's files never change.** Once a version is written, a writer MUST
+NOT change, add, rename or remove any of its files, `SKILL.md` and
+`technes.yaml` included. Any change, whether to the instructions, a supporting
+file or the reasons, is a new version. A claim found later to support a skill
+goes in the next version's `technes.yaml`.
+
+A workspace keeps each version at
+
+```
+skills/<name>/v<n>/<name>/
+```
+
+where `<name>` is the skill's `name` and `<n>` is a positive decimal integer
+with no leading zero. The first version is `v1`, and each new version takes the
+next integer after the highest there is. The name appears twice because Agent
+Skills requires a skill's directory to be called what the skill is called, so a
+directory called `v2` can't hold a `SKILL.md`.
+
+The part of the path after `skills/` is the version's **skill path**:
+`search-web/v1/search-web`.
+
+**A new version names the one it supersedes.** The `supersedes` of `v<n>` MUST
+name `v<n-1>` of the same skill, and `v1` MUST NOT have one. Following
+`supersedes` from the newest version therefore reaches every earlier version in
+turn and ends at `v1`.
+
+This is the second version of the example, written when one more use taught one
+more rule:
+
+```yaml
+rests_on:
+  - clm_01a24426-e78b-7e8e-8dbd-9d7381e74ef5
+  - clm_01a2638b-ed92-70f2-a430-64b3d3ac94af
+drawn_from:
+  - epi_01a234f2-1f3a-70c5-b48f-c209128b2f33
+  - epi_01a2432f-4304-7181-a54c-66175d9dc9f8
+  - epi_01a2625b-6f26-7f28-a85c-2cce39263059
+supersedes: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+```
+
+Superseding a version changes nothing about its standing. `v1` keeps whatever
+standing it had until an act changes it.
+
+(Informative: two branches that each write `v2` collide on the same path, and
+the merge shows it. The later branch renumbers its version, and rewrites the
+version's acts to name the new path and digest, before it merges.)
+
+#### Version references
+
+A version is identified by its skill path together with a digest of its files,
+written as one string:
+
+```
+<skill-path>@sha256:<64 lowercase hexadecimal digits>
+```
+
+The path tells apart two versions that share a `name`. The digest says which
+files the path held, so that a reader can tell whether it still holds them.
+
+The **version digest** is computed from the digests of the files:
+
+1. Take every file at any depth under the version's directory. Directories and
+   file permissions do not count. A version MUST NOT contain a symbolic link,
+   or a file whose path contains a line feed.
+2. For each file, write the line `sha256:<hex> <path>`, ended by a single line
+   feed. `<hex>` is the lowercase hexadecimal SHA-256 of the file's raw bytes,
+   and `<path>` is its path from the version's directory, with `/` between
+   segments, in UTF-8.
+3. Sort the lines by `<path>`, comparing Unicode code points, with a string
+   that is a prefix of another first.
+4. The version digest is `sha256:` followed by the lowercase hexadecimal
+   SHA-256 of the sorted lines joined together.
+
+For `v1` above, with each file ending in a single line feed, the lines are
+
+```
+sha256:861a422d050d6fabd5df6fb617f856174289a42726a25350ddfe4dee55cce49e SKILL.md
+sha256:0d447aaae15ba5a35180a460e8b830f5d946d3ae1016c99529429a2b2a86abb5 technes.yaml
+```
+
+and the version digest is
+
+```
+sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+```
+
+(Informative: a file's digest here is the one the MCP Skills extension gives
+for it, so a host can compute the version digest of a served skill from its
+`resources` list without fetching a file. A git workspace should turn off line
+ending conversion for `skills/`, with `skills/** -text` in `.gitattributes`,
+because a converted file has a different digest.)
+
+A validator MUST report a version reference, in an act or in `supersedes`,
+whose path is not in the workspace, or whose digest is not that of the files
+there. The second means that the files were changed after the reference was
+written.
+
+---
+
+## Standing
+
+A version's standing says whether it is how things are done. It is kept in a
+technes workspace and never in the skill, so that changing it changes no file
+of the skill, and no digest. A writer MUST NOT record a version's standing in
+any of its files.
+
+| Standing | Meaning |
+|---|---|
+| `drafted` | Written, and not yet in use. |
+| `trial` | In use to find out whether it works. |
+| `standing` | Standing practice: the way things are done for this person. |
+| `retired` | Set aside. Kept, and no longer used. |
+
+### `ACT`
+
+Every change of standing is one act, in one file:
+
+```yaml
+# acts/2026-12/act_01a254ee-fa17-7dda-b6d6-d7ea8f4d3e27.yaml
+id: act_01a254ee-fa17-7dda-b6d6-d7ea8f4d3e27
+type: act
+skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+standing: standing
+source:
+  author: https://github.com/benfortuna
+timestamp: 2026-12-08T09:14:37Z
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | `act_` followed by a lowercase canonical UUID version 7 ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)). |
+| `type` | yes | Always `act`. |
+| `skill` | yes | A [version reference](#version-references) to the version the act is about. |
+| `standing` | yes | The version's new standing: `drafted`, `trial`, `standing` or `retired`. |
+| `policy` | when the act is under one | A reference to the policy the act was performed under. |
+| `source` | yes | Who performed the act, below. |
+| `timestamp` | yes | When it was performed: an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `date-time` in UTC with `Z`, at seconds precision. |
+
+`source` MUST have at least one of `author` and `harness`:
+
+```yaml
+source:
+  author: https://github.com/benfortuna   # the person or agent the act is by, or on whose behalf
+  harness: claude                          # the software that performed it, when the person did not
+  model: claude-opus-5-5                   # optional: only when a model took part
+```
+
+`author` and `policy` are references, as in `technes.yaml`: a URI where one is
+known, otherwise an identifier, and opaque to a validator except where a rule
+below compares one. A writer MUST write `harness` on every act the person did
+not perform directly, and MUST NOT write `model` unless a model took part.
+
+Writers SHOULD write fields in the order of the table and mint ids with a
+monotonic counter. Readers MUST accept any order, and MUST ignore a field the
+profile does not define.
+
+**Acts are only ever added.** A writer MUST NOT edit, move or remove an act. A
+mistaken act is answered by another act.
+
+A writer SHOULD write a version's first act, usually `drafted`, when it writes
+the version. Until an act or a later version names its digest, nothing in the
+workspace can show that the version's files have changed.
+
+### Current standing
+
+A version's current standing is that of its latest act: the one with the latest
+`timestamp` or, when two are equal, the one whose `id` sorts last. A reader
+asked for a version's history MUST give every act, in that order, with its
+`source` and `timestamp`.
+
+A version with no acts has no standing. A reader reports it so, and MUST NOT
+present it as standing practice.
+
+Each version's standing is its own. More than one version of a skill may be
+`standing` at once, and a reader that offers only one offers the newest.
+
+### Whose act it is
+
+**A harness may draft and try.** A harness may write `drafted` and `trial` acts
+for versions it wrote, on its own initiative.
+
+**Standing practice is the person's.** A harness MUST NOT make a version
+`standing` on its own initiative. An act whose `standing` is `standing` is
+valid only when it is one of these, and the act shows which:
+
+- **The person's own act.** Its `source.author` equals the workspace's
+  `person`, and it has neither `harness` nor `policy`.
+- **An act under the person's policy.** It names the `policy`. Anyone may
+  perform it, a harness included.
+
+A validator MUST report any other `standing` act as invalid, and a reader MUST
+ignore an invalid act when it works out a version's current standing.
+
+A harness that performs the act under a policy writes it like this:
+
+```yaml
+id: act_01a2697b-6fc3-7c78-928d-fe8bf2d7d40f
+type: act
+skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+standing: standing
+policy: https://example.com/policies/skills#a-week-on-trial
+source:
+  author: https://github.com/benfortuna
+  harness: claude
+timestamp: 2026-12-12T09:00:26Z
+```
+
+A policy is something the person decided in advance, such as that a skill on
+trial for a week without a failure becomes standing practice. The profile
+requires that it be named, and not how it is written. A writer MUST NOT name a
+policy the person did not set, or one whose conditions the version does not
+meet. No validator can check either, or that an act which names no harness was
+really the person's, so these are rules for writers.
+
+(Informative: a person acts through a control of the implementation's own, such
+as a button or a command, that writes the act without a model in between. A
+harness asked in conversation to "make that the way we do it" has not been
+given the person's act. It can show them the control, or act under a policy.)
+
+### Retirement
+
+A `retired` act sets a version aside and keeps its trace. A writer MUST NOT
+delete or change the version's files, its `technes.yaml` or its earlier acts,
+then or later. A reader that looks up a retired version finds all of them, with
+`retired` as the latest act.
+
+A retired version MAY be given another standing by a later act, under the same
+rules as any other version.
+
+---
+
+## Staleness
+
+A version is **stale** when a claim named in its `rests_on` has been withdrawn
+by whoever keeps it.
+
+- A reader that can resolve a version's `rests_on` references MUST report the
+  version as stale when any of those claims has been withdrawn, and MUST name
+  each withdrawn claim.
+- Staleness is worked out when it is asked for, and MUST NOT be written into
+  the skill or the workspace.
+
+**It is reported, never acted on.** Staleness does not change a version's
+standing. A stale version that is `standing` is still `standing` until an act
+says otherwise, and an implementation MUST NOT write an act only because a
+version became stale. It surfaces the staleness to the person.
+
+**A missing source is not staleness.** A reference in `rests_on` or
+`drawn_from` that can't be resolved is *unresolved*. One that resolves to a
+record whose own source is gone is *unavailable*. A reader MUST NOT report a
+version as stale for either reason, and reports the reference as what it is.
+That a reason can't be reached is not a sign that it was wrong.
+
+A reader that can resolve no references at all conforms. It reports every
+reference as unresolved and no version as stale.
+
+---
+
+## File Layout
+
+```
+/technes.yaml                  workspace marker and configuration
+/skills/
+  search-web/
+    v1/
+      search-web/              a version: an ordinary Agent Skill
+        SKILL.md
+        technes.yaml
+    v2/
+      search-web/
+        SKILL.md
+        technes.yaml
+/acts/
+  2026-10/                     sealed: an id two months later exists
+    …
+  2026-12/
+    act_01a24429-f89e-7160-9ac3-55266f03675a.yaml
+    act_01a2442a-71d7-73d9-a344-5bb31738f7d9.yaml
+    act_01a254ee-fa17-7dda-b6d6-d7ea8f4d3e27.yaml
+/index.yaml                    derived cache: the open months
+/index/
+  2026-10.yaml                 sealed segments, one per sealed month
+```
+
+(Informative: the layout follows the family's other formats, adapted to one
+kind of record that is never modified. Every rule is stated below.)
+
+### `technes.yaml` at the workspace root
+
+```yaml
+format: technes/0.1
+workspace:
+  id: 01a22f1d-9fcb-7f2a-9944-c9c3269e0d37   # bare UUIDv7
+person: https://github.com/benfortuna
+```
+
+All three are required. `format` is the version of the profile the workspace
+follows. `person` is a reference to the person whose standing practice the
+workspace records, and is what a `standing` act's `source.author` is compared
+with, character for character.
+
+A reader MUST refuse a workspace whose `format` it does not implement, naming
+the version, rather than read what it can. Readers MUST ignore unknown keys.
+
+The file shares its name with the one in each skill. They are told apart by the
+`workspace` key, which the workspace's file MUST have and a skill's MUST NOT.
+An implementation that finds its workspace by walking up from a directory
+passes over a `technes.yaml` without one.
+
+### Sharding
+
+**An act's path derives from its id and nothing else.** A UUIDv7 carries its
+minting instant in its first 48 bits. The calendar month of that instant, in
+UTC, is the act's shard: an act minted on 2026-12-08 UTC lives at
+`acts/2026-12/<id>.yaml`, whatever its `timestamp` says. A validator MUST
+report a file under `acts/` that is not at the path its id derives, naming both
+paths, and an id that is not a UUIDv7.
+
+**A month is sealed** once any act in the workspace was minted two or more
+months after it. The newest id's month and the month before it are open. The
+month of grace lets a branch written in late November merge in early December.
+A writer MUST NOT mint into a sealed month.
+
+**A late merge is detected by count.** The index records how many acts each
+sealed month holds. A rebuild or a validator compares a directory listing with
+that count, and needs to open a file only when they differ. A difference means
+that a branch open across two or more month boundaries has added acts to a
+sealed month, or that an act was removed. Validation then fails, naming the
+files. Late acts are given new ids, and keep their `timestamp`, before the
+branch is merged.
+
+**A future id is a broken clock.** A validator warns on an id or a `timestamp`
+later than now, and fails on an id minted two or more months after its own
+current month, because such an id would seal the month every correct writer is
+writing to.
+
+Skills are not sharded. A version's path is given by its name and number, and
+its files are never modified in any month.
+
+### `index.yaml`
+
+The index is a cache of the acts, so that a consumer that can't list a
+directory can still find them. The act files are the source of truth. A
+consumer MUST NOT return a wrong answer because the index is missing or stale,
+though it may be slower.
+
+The root lists the sealed segments and holds the entries for the open months:
+
+```yaml
+# index.yaml
+format: technes/0.1
+segments:
+  - path: index/2026-10.yaml
+    count: 14
+entries:
+  - id: act_01a254ee-fa17-7dda-b6d6-d7ea8f4d3e27
+    skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+    standing: standing
+    timestamp: 2026-12-08T09:14:37Z
+```
+
+```yaml
+# index/2026-10.yaml
+format: technes/0.1
+entries:
+  - id: act_…
+    …
+```
+
+Each entry mirrors exactly `id`, `skill`, `standing` and `timestamp`. Entries
+are sorted by `id`, and segments by `path`. Whose act it was is not in the
+index, so a reader that relies on a version being `standing` reads the act
+itself and checks it.
+
+When a month seals, its entries move from the root to a new segment, and the
+root gains that segment's `path` and `count`, the number of files in the
+month's directory. A segment never changes once written. A sealed month with no
+acts has no segment. A rebuild writes the root and any segment that is missing,
+and MUST NOT rewrite one that exists: when a segment and its month disagree it
+fails, as validation does.
+
+Two branches that each add an act both change `index.yaml`. The conflict is
+resolved by rebuilding it, never by hand.
+
+---
+
+## Relation to Other Formats
+
+*This section is informative. It describes how the family's formats and the MCP
+Skills extension can be used with technes, and places no requirement on an
+implementation of any of them.*
+
+```
+   person, or a policy the person set
+                 │
+                 │ act: standing
+                 ▼
+   skill v2 ── supersedes ──▶ skill v1
+     │    │
+     │    └── drawn_from ──▶ episode: what happened
+     │                          ▲
+     └── rests_on ──▶ claim ────┘
+                        its own evidence
+```
+
+### particulars
+
+In [particulars](https://github.com/nodelogicau/particulars), a rule of thumb
+such as *this search tool stops at a hundred results without saying so* is an
+inferred claim, and its `basis` names the claims it was inferred from. A
+skill's `rests_on` lists the ids of such claims. It is not a `basis`: only a
+claim has one, and a skill is not a claim.
+
+- **Withdrawn means retracted.** A claim that has gained a `retracted` block
+  makes the skills resting on it stale. Its `reason`, `kind` and
+  `superseded-by` are what the person will want to see beside the report.
+- **A redacted claim is not retracted.** Its text is gone and it may still
+  hold, so it is reported as unavailable.
+- **A claim may itself be stale**, when something in its basis was retracted.
+  That is particulars' report to make. A reader may pass it on, but the skill
+  isn't stale until the claim it names is retracted.
+
+A claim id is unique but doesn't say which workspace holds it. A skill meant to
+travel can use a URL for the claim instead.
+
+### episodes
+
+In [episodes](https://github.com/nodelogicau/episodes), the uses a skill was
+learned from are episodes, and `drawn_from` lists their ids. An episode is
+never withdrawn, so `drawn_from` can't make a skill stale. One whose
+`source_status` is `gone` is reported as unavailable, and still says that
+something happened, and when.
+
+How a harness records its own use of a skill is for episodes to say. A use that
+left a tool call or a log can be a reference episode. Whether a harness may
+attest one that left nothing is open, and is raised as
+[an issue there](https://github.com/nodelogicau/episodes/issues/53).
+
+### intentions
+
+In [intentions](https://github.com/nodelogicau/intentions), a harness may draft
+an intention and not make it firm, except under a policy the person holds. The
+rule for `standing` acts is the same rule applied to procedures. A person who
+keeps their policies somewhere else can name those instead: `policy` is only a
+reference. The conditions an intentions policy can carry today are about
+selecting and firming intentions, so one can be named here but not evaluated
+from its fields.
+
+### Serving over MCP
+
+A technes skill is served through the
+[MCP Skills extension](https://github.com/modelcontextprotocol/ext-skills) as
+published, and loads as an ordinary skill in a host that doesn't know the
+profile.
+
+- **Paths.** A version's skill path is already a valid one for the extension,
+  since its last segment is the skill's name:
+  `skill://search-web/v1/search-web/SKILL.md`.
+- **A path for the current version.** A server can also offer the newest
+  `standing` version at a path that doesn't change. It should not be a prefix
+  of the versions' paths, as `skill://search-web/SKILL.md` would be: the
+  extension would then read every version as nested inside it, and its files as
+  part of it. `skill://standing/search-web/SKILL.md` avoids that.
+- **Approval.** A host's approval covers the digests of all a skill's files,
+  `technes.yaml` included, so what the person approved includes the reasons
+  given. Acts are not among those files, so a change of standing revokes
+  nothing. A new version at an unchanging path does, as it should.
+- **Standing isn't served.** The extension has no place for it. A server that
+  lists only `standing` versions is presenting its own workspace's view, and
+  the host still makes its own decision.
+- **Provenance isn't trust.** The extension treats served skills as untrusted
+  input, and technes doesn't change that. A skill can name a claim that does
+  not exist, or one that doesn't support it.
+
+---
+
+## Design Principles
+
+**Point at reasons, don't copy them.** A skill names its claims and episodes.
+What they say stays where it can be corrected.
+
+**Reasons travel; standing doesn't.** Why a skill is as it is goes wherever the
+skill goes. Whether it is how things are done is a fact about one person, and
+stays in their workspace.
+
+**Versions are fixed, reasons included.** What a person approved is what runs,
+for the reasons it gave when they approved it.
+
+**The harness drafts, the person decides.** The one step that makes a practice
+the person's shows whose act it was, in a form a validator can check.
+
+**Report, don't repair.** A withdrawn reason is brought to the person. Nothing
+changes standing as a side effect.
+
+**Set aside, don't erase.** A retired skill keeps its files, its reasons and
+its history, so that why it was dropped can still be asked.
+
+**Add nothing a host must know.** A conforming skill is a valid Agent Skill
+first, and stands without the rest of the family.
+
+---
+
+## Status
+
+This is a draft. No version is declared, and no implementation exists. The
+examples say `technes/0.1` because that is the version this text is meant to
+become. Until it is declared, the text may change in ways that make an earlier
+skill or workspace invalid.
+
+Open questions:
+
+- **Who may retire, or demote.** Making a version `standing` is the person's.
+  The profile doesn't yet say whether a harness may write a `retired`, `trial`
+  or `drafted` act for a version the person made `standing`. As written, such
+  an act is valid, and shows who performed it.
+- **What a skill may be drawn from.** `drawn_from` is for episodes. Whether it
+  should also admit something no episode records, such as the URL of a
+  conversation, is open.
+- **Renaming.** Versions are chained within one name. How a skill that takes a
+  new name, or merges two others, says what it replaces is open.
+- **More than one person.** A workspace has one `person`. Whose act makes a
+  skill the standing practice of a team is open.
+- **How a harness records its own uses.** This is
+  [a question for episodes](https://github.com/nodelogicau/episodes/issues/53),
+  and nothing here depends on the answer.
+
+A registry that writes, searches and serves technes skills, a benchmark, and a
+site are left to later work.
+
+---
+
+## References
+
+**Built on.**
+[Agent Skills specification](https://agentskills.io/specification) ·
+[SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension), the MCP
+Skills extension, whose current text is in
+[ext-skills](https://github.com/modelcontextprotocol/ext-skills).
+
+**Standards borrowed as grammars.**
+[YAML 1.2](https://yaml.org/spec/1.2.2/) as the file format ·
+[RFC 9562](https://www.rfc-editor.org/rfc/rfc9562) UUID version 7 for ids ·
+[RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) timestamps ·
+[FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) SHA-256 for
+digests.
+
+**Conceptual sources.**
+[*Forgetting*](https://forgetting.fyi), the argument the family shares:
+[§8](https://forgetting.fyi/#procedural) on procedural memory and whose
+practice it is, and [§9](https://forgetting.fyi/#episode-to-habit) on the way
+back from a habit to its reasons ·
+Lisanne Bainbridge, "Ironies of automation" (1983), on people losing the skill
+they delegate and needing it when the automation fails.
+
+**Family.**
+[particulars](https://github.com/nodelogicau/particulars), what is believed ·
+[episodes](https://github.com/nodelogicau/episodes), what happened ·
+[intentions](https://github.com/nodelogicau/intentions), what a person means to
+do.
+
+---
+
+## License
+
+[CC0 1.0 Universal](LICENSE), as for the formats.
