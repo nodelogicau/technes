@@ -41,4 +41,4 @@
   design: a warning, exit code 0, and the person's decision in force.
 - [x] 4.3 Each scenario in the deltas can be answered from the README alone.
 - [x] 4.4 `openspec validate settle-which-acts-count --strict`.
-- [ ] 4.5 With the maintainer's agreement, close issue #1.
+- [x] 4.5 With the maintainer's agreement, close issue #1.
