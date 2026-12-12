@@ -578,14 +578,21 @@ timestamp: 2026-12-08T09:14:37Z
 | `source` | yes | Who performed the act, below. |
 | `timestamp` | yes | When it was performed: an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `date-time` in UTC, of the form `2026-12-08T09:14:37Z`. |
 
-`source` MUST have at least one of `author` and `harness`:
+`source` MUST have at least one of `author` and `harness`, and MUST NOT have a
+key other than these three:
 
 ```yaml
 source:
   author: https://github.com/benfortuna   # the person or agent the act is by, or on whose behalf
-  harness: claude                          # the software that performed it, when the person did not
+  harness: claude                          # the software that performed it, when nobody did by hand
   model: claude-opus-5-5                   # optional: only when a model took part
 ```
+
+**A slip here must not decide for the person.** An act with no `harness` can be
+the person's [own](#whose-act-it-is), so a key that is misspelt or misplaced
+would turn a harness's act into their decision. `author`, `harness` and `model`
+MUST NOT be fields of the act itself, beside `source`. `model` MUST NOT be
+there without `harness`, since a model acts only through software.
 
 A `timestamp` has an uppercase `T` and `Z`, no fraction of a second, and a second
 from 00 to 59. With one form, the order of the text is the order of time. (RFC
@@ -594,12 +601,19 @@ writes 59.)
 
 `author` and `policy` are references, as in `technes.yaml`: a URI where one is
 known, otherwise an identifier, and opaque to a validator except where a rule
-below compares one. A writer MUST write `harness` on every act the person did
-not perform directly, and MUST NOT write `model` unless a model took part.
+below compares one. Each of `author`, `harness`, `model` and `policy` is a
+string that is not blank.
+
+A writer MUST write `harness` on every act that no individual performed by
+hand, and MUST NOT write `model` unless a model took part. An individual who
+performs an act by hand, whether the person or someone else, is its `author`,
+and the act needs no `harness`.
 
 Writers SHOULD write fields in the order of the table and mint ids with a
-monotonic counter. Readers MUST accept any order, and MUST ignore a field the
-profile does not define.
+monotonic counter. Readers MUST accept any order. Apart from the rules for
+`source` above, they MUST ignore a field the profile does not define, so an act
+can carry a note. A validator SHOULD warn about one, since it may be a field
+that is misspelt.
 
 **A file that isn't well formed is not an act.** A file under `acts/` is an act
 only when it has the form above, it is [where its id puts it](#sharding), its
@@ -676,13 +690,23 @@ retired.
 
 **A harness may draft, try and set aside its own.** For a version it wrote, and
 for which there is no decision yet, a harness may write `drafted`, `trial` and
-`retired` acts on its own initiative.
+`retired` acts on its own initiative. For a version it did not write it MUST
+NOT, unless the person asks it to. Asking is not enough for a `standing` act,
+or for one that follows a decision.
+
+The `source` of a version's first act says who wrote it. The version is a
+harness's own when that `source` has the same `harness` as the harness would
+write now, and the same `author` or none in both. A harness that can't tell
+MUST take the version not to be its own. No file proves who wrote a version, so
+this is a rule for writers: a validator MUST NOT report an act for breaking it,
+and the act is valid.
 
 **Anyone else is bound as a harness is.** A colleague who writes in the
 workspace may do what a harness may: draft, try and retire versions they wrote
-that the person has not decided about. They MUST NOT make a version `standing`,
-or change the standing of one the person has decided about, except under a
-policy the person set.
+that the person has not decided about. An act of theirs that names no policy is
+not a decision, even with no `harness`, because its `author` is not the
+`person`. They MUST NOT make a version `standing`, or change the standing of
+one the person has decided about, except under a policy the person set.
 
 An act that breaks either of the first two rules is **invalid**. It has no
 effect: it gives no standing, and later acts are judged as if it weren't there.
@@ -1125,7 +1149,7 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). Thirty are settled, and 11 are still
+[its feedback](cli/SPEC-FEEDBACK.md). Thirty-five are settled, and 6 are still
 open.
 
 A registry that writes, searches and serves technes skills, a benchmark, and a
