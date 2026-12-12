@@ -31,4 +31,4 @@
 - [x] 3.2 Each scenario in the deltas can be answered from the README alone.
 - [x] 3.3 All of the validator's tests pass, with and without `skills-ref`.
 - [x] 3.4 `openspec validate settle-yaml-and-field-forms --strict`.
-- [ ] 3.5 With the maintainer's agreement, close issue #3 once this is on `main`.
+- [x] 3.5 With the maintainer's agreement, close issue #3 once this is on `main`.
