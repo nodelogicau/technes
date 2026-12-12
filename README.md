@@ -574,6 +574,12 @@ retired.
 for which there is no decision yet, a harness may write `drafted`, `trial` and
 `retired` acts on its own initiative.
 
+**Anyone else is bound as a harness is.** A colleague who writes in the
+workspace may do what a harness may: draft, try and retire versions they wrote
+that the person has not decided about. They MUST NOT make a version `standing`,
+or change the standing of one the person has decided about, except under a
+policy the person set.
+
 A validator MUST report an act that breaks either of the first two rules as
 invalid. When the act follows a decision, the report names that decision as
 well.
@@ -610,6 +616,25 @@ really the person's, so these are rules for writers.
 as a button or a command, that writes the act without a model in between. A
 harness asked in conversation to "make that the way we do it" has not been
 given the person's act. It can show them the control, or act under a policy.)
+
+### One person
+
+A workspace records the standing practice of one person, the `person` in its
+[`technes.yaml`](#technesyaml-at-the-workspace-root). A practice is someone's
+because they took it up, and nobody can do that for someone else. The same skill
+can be `standing` in one person's workspace and not in another's, and a reader
+MUST NOT give a version's standing in one workspace as its standing for anyone
+but that person.
+
+(Informative: people who work together share skills, and each decides about
+them. A shared skill is [brought in](#skills-from-elsewhere) to each person's
+workspace, where `adapted_from` says which one it is. Someone who wants to
+follow what their team adopts can set a policy that says so. A harness then
+writes the `standing` act and names that policy, and the decision is still the
+person's, who can withdraw the policy. A team's adopting a skill changes
+nothing for a member who has set no such policy. Someone who needs no record of
+their own can use the team's skills from a server, and leave the decision to
+their host.)
 
 ### Retirement
 
@@ -692,8 +717,17 @@ person: https://github.com/benfortuna
 
 All three are required. `format` is the version of the profile the workspace
 follows. `person` is a reference to the person whose standing practice the
-workspace records, and is what a `standing` act's `source.author` is compared
-with, character for character.
+workspace records, and is what the `source.author` of the person's own acts is
+compared with, character for character. It MUST name an individual, and not a
+team, an organisation, a role or a harness.
+
+**`person` doesn't change.** Once the workspace holds an act, a writer MUST NOT
+change it. The person's own acts are valid because their `author` equals
+`person`, so changing it would make every decision they made by their own act
+invalid. Someone who takes over another person's skills brings them into a
+workspace of their own, as [skills from elsewhere](#skills-from-elsewhere), and
+decides about them there. A person whose URI changes, because an account was
+renamed, goes on using the old one here: it still identifies them.
 
 A reader MUST refuse a workspace whose `format` it does not implement, naming
 the version, rather than read what it can. Readers MUST ignore unknown keys.
@@ -921,10 +955,8 @@ examples say `technes/0.1` because that is the version this text is meant to
 become. Until it is declared, the text may change in ways that make an earlier
 skill or workspace invalid.
 
-Open questions:
+One question is open:
 
-- **More than one person.** A workspace has one `person`. Whose act makes a
-  skill the standing practice of a team is open.
 - **How a harness records its own uses.** This is
   [a question for episodes](https://github.com/nodelogicau/episodes/issues/53),
   and nothing here depends on the answer.
