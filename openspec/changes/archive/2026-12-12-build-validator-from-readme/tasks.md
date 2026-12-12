@@ -37,7 +37,7 @@
 
 ## 5. Report
 
-- [ ] 5.1 Go through the feedback with the maintainer, and with their agreement
+- [x] 5.1 Go through the feedback with the maintainer, and with their agreement
   raise each item as an issue on this repository.
 - [x] 5.2 *Status*: name the validator and link to `cli/` and its feedback.
 - [x] 5.3 `openspec validate build-validator-from-readme --strict`.
