@@ -7,11 +7,15 @@ Records whether a skill is drafted, on trial, standing practice or retired, and 
 ## Requirements
 
 ### Requirement: Standing is kept outside the skill
-A skill's standing SHALL be recorded in a technes workspace, not in the skill's files. Changing a skill's standing SHALL NOT change any file of the skill.
+A skill's standing SHALL be recorded in a technes workspace, not in the skill's files. Changing a skill's standing SHALL NOT change any file of the skill. A skill's `technes.yaml` SHALL NOT have a `standing` key.
 
 #### Scenario: A skill is listed
 - **WHEN** a skill's standing changes to standing practice
 - **THEN** a record is added to the workspace and the skill's digests are unchanged
+
+#### Scenario: A skill claims a standing
+- **WHEN** a skill's `technes.yaml` has `standing: standing`
+- **THEN** a validator reports a breach, and the key gives the version no standing
 
 ### Requirement: Standing changes by appended acts
 Standing SHALL be a sequence of acts, each naming the skill version, the new standing (`drafted`, `trial`, `standing` or `retired`), who performed it, and when. Once an act is written it SHALL NOT be edited or removed. An act is written once it is in a history that others read or build on; until then whoever wrote it MAY correct or drop it. A version's current standing SHALL be that of its latest valid act, where a version's acts are those that name both its path and the digest of the files there, and each act's validity is decided in order, against the valid acts before it.

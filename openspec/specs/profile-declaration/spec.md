@@ -7,7 +7,7 @@ Lets a reader tell, from a skill's frontmatter alone, that the skill follows tec
 ## Requirements
 
 ### Requirement: A skill declares the profile in its metadata
-A conforming skill SHALL carry, in its `SKILL.md` frontmatter `metadata`, the key `technes` with a string value naming the profile version it follows, in the form `technes/<version>`. The value SHALL be a string, because Agent Skills restricts `metadata` values to strings.
+A conforming skill SHALL carry, in its `SKILL.md` frontmatter `metadata`, the key `technes` with a string value naming the profile version it follows, in the form `technes/<version>`, where `<version>` is two decimal integers without leading zeros, joined by a dot. The value SHALL be a string, because Agent Skills restricts `metadata` values to strings.
 
 #### Scenario: A declared skill is read
 - **WHEN** a reader parses a `SKILL.md` whose frontmatter has `metadata: {technes: "technes/0.1"}`
@@ -16,6 +16,10 @@ A conforming skill SHALL carry, in its `SKILL.md` frontmatter `metadata`, the ke
 #### Scenario: A skill without the key is read
 - **WHEN** a reader parses a `SKILL.md` whose `metadata` has no `technes` key
 - **THEN** it treats the skill as an ordinary Agent Skill and applies no technes rule to it
+
+#### Scenario: A version has a leading zero
+- **WHEN** a skill declares `technes/0.01`
+- **THEN** a validator reports a breach
 
 ### Requirement: The declaration leaves the skill a valid Agent Skill
 Declaring the profile SHALL NOT require any frontmatter field, value or directory that the Agent Skills specification disallows. A conforming skill SHALL be valid, unchanged, by the text of the Agent Skills specification at the revision the README names. Where a validator of Agent Skills differs from that text, the text SHALL decide. A frontmatter field that the text does not define SHALL NOT be a breach, and a validator SHOULD warn about it.

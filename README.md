@@ -142,6 +142,24 @@ verdict*, and name the version, on a workspace whose `format` is a version of th
 profile it does not implement, or on a skill checked on its own that declares
 one.
 
+**Files are YAML 1.2.** Every file the profile defines, which are the
+`technes.yaml` of a skill and of a workspace, acts, and the files of the index,
+is one [YAML 1.2](https://yaml.org/spec/1.2.2/) document in UTF-8. Its top level
+is a mapping, and no mapping in it, at any depth, has a key twice. The types of
+its values are those of the YAML 1.2 core schema, and so are the types of the
+values in a `SKILL.md`'s frontmatter. Where this text says that something is a
+string, a plain value that the core schema reads as a number, a boolean or null
+is not one. `4821` is an integer, so an identifier like that is written in
+quotes: `"4821"`.
+
+A field with nothing after it is null. It is not an empty list, which is written
+`[]`, and not an empty string.
+
+(Informative: the core schema has no dates, so `2026-12-08` and every
+`timestamp` below are strings without quotes. `no` and `yes` are strings too.
+Many parsers follow YAML 1.1 and turn these into dates and booleans. A program
+that uses one has to take the value as it was written.)
+
 **What is checked.** A validator is given a directory. One that holds a
 `SKILL.md` is a skill, whatever its `technes.yaml` says. One that doesn't, and
 holds a `technes.yaml`, is a workspace. A skill is checked on its own wherever
@@ -189,9 +207,9 @@ metadata:
 ```
 
 The value MUST be a string of the form `technes/<version>`, where `<version>`
-is the version of the profile the skill follows: two decimal integers joined by
-a dot. It is a string because Agent Skills makes `metadata` a map from string
-keys to string values.
+is the version of the profile the skill follows: two decimal integers without
+leading zeros, joined by a dot. It is a string because Agent Skills makes
+`metadata` a map from string keys to string values.
 
 - A skill whose `metadata` has no `technes` key is an ordinary Agent Skill. A
   reader MUST NOT apply any rule of this profile to it.
@@ -248,11 +266,12 @@ the profile without one as not conforming.
 
 **Entries are references, never copies.** Each entry is a string: a URI where
 one is known, and otherwise an identifier that names the claim or episode to
-whoever wrote it. A validator MUST reject an entry that is not a string or is
-empty. It MUST treat what a string refers to as opaque: it checks neither its
-form nor whether it resolves. A writer MUST NOT put a claim's statement, an
-episode's content, or a quote from either anywhere in the file, comments
-included. A copy would go on saying what the original no longer does.
+whoever wrote it. A validator MUST report as a breach an entry that is not a
+string, is empty, or is only white space. A list SHOULD NOT have the same entry
+twice. A validator MUST treat what a string refers to as opaque: it checks
+neither its form nor whether it resolves. A writer MUST NOT put a claim's
+statement, an episode's content, or a quote from either anywhere in the file,
+comments included. A copy would go on saying what the original no longer does.
 
 **`drawn_from` names what happened, and nothing else.** An entry may name a
 conversation, a CI run, a pull request or a log directly, by its URL or by an
@@ -287,8 +306,8 @@ each claim is recorded with the claim.
 **Field order.** Writers SHOULD write fields in the order of the table, and
 readers MUST accept any order. Readers MUST ignore a key the profile does not
 define. A skill's `technes.yaml` MUST NOT have a `workspace` key, which is what
-marks the [workspace file](#technesyaml-at-the-workspace-root) of the same
-name.
+marks the [workspace file](#technesyaml-at-the-workspace-root) of the same name,
+or a `standing` key, because a skill doesn't carry its [standing](#standing).
 
 ### Versions
 
@@ -524,7 +543,8 @@ breach.
 A version's standing says whether it is how things are done. It is kept in a
 technes workspace and never in the skill, so that changing it changes no file
 of the skill, and no digest. A writer MUST NOT record a version's standing in
-any of its files.
+any of its files. A validator checks this only for a `standing` key in the
+skill's `technes.yaml`.
 
 | Standing | Meaning |
 |---|---|
@@ -556,7 +576,7 @@ timestamp: 2026-12-08T09:14:37Z
 | `standing` | yes | The version's new standing: `drafted`, `trial`, `standing` or `retired`. |
 | `policy` | when the act is under one | A reference to the policy the act was performed under. |
 | `source` | yes | Who performed the act, below. |
-| `timestamp` | yes | When it was performed: an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `date-time` in UTC with `Z`, at seconds precision. |
+| `timestamp` | yes | When it was performed: an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `date-time` in UTC, of the form `2026-12-08T09:14:37Z`. |
 
 `source` MUST have at least one of `author` and `harness`:
 
@@ -566,6 +586,11 @@ source:
   harness: claude                          # the software that performed it, when the person did not
   model: claude-opus-5-5                   # optional: only when a model took part
 ```
+
+A `timestamp` has an uppercase `T` and `Z`, no fraction of a second, and a second
+from 00 to 59. With one form, the order of the text is the order of time. (RFC
+3339 also allows a leap second, 60, which few programs can hold. A writer at one
+writes 59.)
 
 `author` and `policy` are references, as in `technes.yaml`: a URI where one is
 known, otherwise an identifier, and opaque to a validator except where a rule
@@ -795,12 +820,13 @@ kind of record that is never modified. Every rule is stated below.)
 ```yaml
 format: technes/0.1
 workspace:
-  id: 01a22f1d-9fcb-7f2a-9944-c9c3269e0d37   # bare UUIDv7
+  id: 01a0f9d8-c29e-7e74-a3d6-19fbdbdaff9f   # bare UUIDv7
 person: https://github.com/benfortuna
 ```
 
 All three are required. `format` is the version of the profile the workspace
-follows. `person` is a reference to the person whose standing practice the
+follows. `workspace.id` is a UUID version 7 in lowercase canonical form, with no
+prefix. `person` is a reference to the person whose standing practice the
 workspace records, and is what the `source.author` of the person's own acts is
 compared with, character for character. It MUST name an individual, and not a
 team, an organisation, a role or a harness.
@@ -872,6 +898,14 @@ segments:
   - path: index/2026-10.yaml
     count: 14
 entries:
+  - id: act_01a24429-f89e-7160-9ac3-55266f03675a
+    skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+    standing: drafted
+    timestamp: 2026-12-05T03:05:31Z
+  - id: act_01a2442a-71d7-73d9-a344-5bb31738f7d9
+    skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
+    standing: trial
+    timestamp: 2026-12-05T03:06:02Z
   - id: act_01a254ee-fa17-7dda-b6d6-d7ea8f4d3e27
     skill: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
     standing: standing
@@ -1052,7 +1086,8 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). Sixteen are settled, and 25 are still open.
+[its feedback](cli/SPEC-FEEDBACK.md). Twenty-four are settled, and 17 are still
+open.
 
 One other question is open:
 
