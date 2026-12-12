@@ -94,9 +94,9 @@ as described in [BCP 14](https://www.rfc-editor.org/info/bcp14)
 [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they
 appear in all capitals.
 
-[The Skill](#the-skill), [Standing](#standing), [Staleness](#staleness) and
-[File Layout](#file-layout) are normative, except where a passage is marked
-informative. Every other section is informative.
+This section, [The Skill](#the-skill), [Standing](#standing),
+[Staleness](#staleness) and [File Layout](#file-layout) are normative, except
+where a passage is marked informative. Every other section is informative.
 
 **The profile stands alone.** An implementation conforms by implementing the
 normative sections and the
@@ -126,9 +126,28 @@ Three roles conform separately, and one implementation may fill any of them:
   file, and MUST NOT change any file. It MUST NOT fail a skill because a
   reference in it can't be resolved, except a [version
   reference](#version-references) to a version that should be in the workspace.
+  It also follows the rules for readers.
 
-A skill or a workspace is *valid* when a validator has no breach to report. A
-warning is not a breach.
+**What a breach is.** A validator reports a **breach** where the files depart
+from a MUST or a MUST NOT, or from a plain statement, in a normative section, of
+what a file, path, field or value is. "Entries are sorted by `id`" is a rule,
+though it has no key word. A plain statement of what someone does, or why, is an
+explanation. A validator SHOULD report a **warning** where the files depart from
+a SHOULD, and for what may be wrong but can't be told from the files. It MAY warn
+of anything else. Where this text says which of the two a thing is, that decides.
+
+**What the answer is.** A skill or a workspace is *valid* when a validator has no
+breach to report. A warning changes nothing about that. A validator MUST give *no
+verdict*, and name the version, on a workspace whose `format` is a version of the
+profile it does not implement, or on a skill checked on its own that declares
+one.
+
+**What is checked.** A validator is given a directory. One that holds a
+`SKILL.md` is a skill, whatever its `technes.yaml` says. One that doesn't, and
+holds a `technes.yaml`, is a workspace. A skill is checked on its own wherever
+its directory lies, so its verdict is the same as for a copy of it somewhere
+else. To have its references to other versions checked, the workspace is given
+instead.
 
 ---
 
@@ -178,9 +197,30 @@ keys to string values.
   reader MUST NOT apply any rule of this profile to it.
 - A reader that meets a version it does not implement MUST report the version,
   and otherwise treats the skill as an ordinary Agent Skill.
-- A conforming skill MUST pass Agent Skills validation as it stands. Nothing in
-  this profile requires a field, value or directory that Agent Skills
-  disallows.
+- A conforming skill MUST be a valid Agent Skill as it stands. Nothing in this
+  profile requires a field, value or directory that Agent Skills disallows.
+
+**The Agent Skills text decides.** A valid Agent Skill is one that follows the
+[Agent Skills specification at revision
+`83021e2`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx).
+The revision is fixed so that a later edit there can't make a version invalid
+whose files can't change. Where a validator of Agent Skills differs from that
+text, the text decides. A frontmatter field that the text doesn't define is not a
+breach. A validator SHOULD warn about one, because some hosts refuse it.
+
+**Every skill in a workspace declares the profile.** A skill anywhere under a
+workspace's `skills/` that has no `technes` key is a breach of the workspace. It
+is not a version. A reader MUST NOT give it a standing, and an act or a
+`supersedes` that names it names a version that isn't in the workspace. Since it
+is not a version, it MAY be given a declaration where it is, or removed.
+
+**A workspace holds no later version of the profile than its own.** A version in
+a workspace MUST declare the version of the profile that the workspace's
+[`format`](#technesyaml-at-the-workspace-root) names, or an earlier one. Versions
+of the profile compare by their first integer and then by their second, so
+`technes/0.10` is later than `technes/0.9`. (Informative: a version's files never
+change, so a workspace that moves to a later `format` keeps versions that declare
+the earlier one.)
 
 ### `technes.yaml`
 
@@ -410,7 +450,7 @@ workspace gives it one, whatever standing the original had in another. When the
 original changes or disappears, the version stays as it is, and a reader MUST
 NOT report it as [stale](#staleness): no reason was withdrawn. Taking in an
 update is a new version, which names the newer original under `adapted_from`. A
-version that takes in nothing new doesn't repeat the field.
+version that takes in nothing new SHOULD NOT repeat the field.
 
 **Lineage includes it.** A reader that gives a version's lineage MUST give the
 `adapted_from` of every version it reaches, so that a skill's source can still
@@ -472,9 +512,10 @@ after the reference was written, or that the reference was wrong when written.
 Nothing in the workspace tells the two apart, so a writer checks its references
 before it shares them. Files that were changed are put back as they were.
 
-A validator that checks a skill on its own, outside any workspace, has nowhere
-to look. It MUST check the form of the skill's `supersedes`, and report the
-versions named there as unresolved, not as a breach.
+A validator that checks a skill [on its own](#conformance) has nowhere to look,
+even when the skill lies in a workspace. It MUST check the form of the skill's
+`supersedes`, and report the versions named there as unresolved, not as a
+breach.
 
 ---
 
@@ -775,10 +816,12 @@ renamed, goes on using the old one here: it still identifies them.
 A reader MUST refuse a workspace whose `format` it does not implement, naming
 the version, rather than read what it can. Readers MUST ignore unknown keys.
 
-The file shares its name with the one in each skill. They are told apart by the
-`workspace` key, which the workspace's file MUST have and a skill's MUST NOT.
-An implementation that finds its workspace by walking up from a directory
-passes over a `technes.yaml` without one.
+The file shares its name with the one in each skill. The workspace's MUST have a
+`workspace` key, and a skill's MUST NOT. An implementation that finds its
+workspace by walking up from a directory passes over a `technes.yaml` without
+one. A validator given a directory goes by its
+[`SKILL.md`](#conformance) instead, so that it can report a file that breaks this
+rule.
 
 ### Sharding
 
@@ -817,7 +860,8 @@ its files are never modified in any month.
 The index is a cache of the acts, so that a consumer that can't list a
 directory can still find them. The act files are the source of truth. A
 consumer MUST NOT return a wrong answer because the index is missing or stale,
-though it may be slower.
+though it may be slower. An index that is missing, or that has yet to take in an
+act, is not a breach.
 
 The root lists the sealed segments and holds the entries for the open months:
 
@@ -1008,7 +1052,7 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). Eight are settled, and 33 are still open.
+[its feedback](cli/SPEC-FEEDBACK.md). Sixteen are settled, and 25 are still open.
 
 One other question is open:
 
@@ -1024,7 +1068,8 @@ site are left to later work.
 ## References
 
 **Built on.**
-[Agent Skills specification](https://agentskills.io/specification) ·
+[Agent Skills specification](https://agentskills.io/specification), at revision
+[`83021e2`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx) ·
 [SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension), the MCP
 Skills extension, whose current text is in
 [ext-skills](https://github.com/modelcontextprotocol/ext-skills).
