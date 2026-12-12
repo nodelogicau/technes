@@ -608,6 +608,10 @@ two or more months after the current month. A reader MUST NOT count any other
 file there as an act, and a validator MUST report it as a breach. (A `timestamp`
 far ahead would otherwise outrank everything the person decides until that date.)
 
+A file or directory under `acts/` whose name begins with a dot, such as
+`.gitkeep` or `.DS_Store`, is passed over. It is not an act, not a breach, and
+not counted.
+
 **Acts are only ever added.** Once an act is shared, as a
 [version](#versions) is, a writer MUST NOT edit, move or remove it. A mistaken
 act is answered by another act. Until it is shared, whoever wrote it MAY correct
@@ -859,18 +863,25 @@ report a file under `acts/` that is not at the path its id derives, naming both
 paths, and an id that is not a UUIDv7.
 
 **A month is sealed** once any act in the workspace was minted two or more
-months after it. The newest id's month and the month before it are open. The
-month of grace lets a branch written in late November merge in early December.
-A writer MUST NOT mint into a sealed month.
+months after it. Only an act seals a month: a file that is [not an act](#act)
+doesn't, whatever its id. The newest act's month and the month before it are
+open. The month of grace lets a branch written in late November merge in early
+December. A writer MUST NOT mint into a sealed month.
 
 **A late merge is detected by count.** The index records how many acts each
 sealed month holds. A rebuild or a validator compares a directory listing with
 that count, and needs to open a file only when they differ. A difference means
 that a branch open across two or more month boundaries has added acts to a
-sealed month, or that an act was removed. Validation then fails, naming the
-files. Late acts are given new ids before the branch is merged. Everything else
-in them stays as it was, their `timestamp` included, so a harness may do this for
-the person's own acts too.
+sealed month, or that an act was removed. Either is a breach, and so is a
+segment's entry that differs from its act. The report MUST name the files that
+the month's segment doesn't list, and the ids it lists that have no file. When
+the segment's own file is missing, it names every file in the month.
+
+**Late acts are dealt with before the merge.** They are given new ids.
+Everything else in them stays as it was, their `timestamp` included, so a
+harness may do this for the person's own acts too. Once the merge is shared the
+acts can't be changed, and the month's segment is [written anew](#indexyaml)
+instead. An act that was removed is put back as it was.
 
 **A future id is a broken clock.** A validator warns on an id or a `timestamp`
 later than now. It fails on a `timestamp` more than 24 hours later, and on an id
@@ -886,8 +897,21 @@ its files are never modified in any month.
 The index is a cache of the acts, so that a consumer that can't list a
 directory can still find them. The act files are the source of truth. A
 consumer MUST NOT return a wrong answer because the index is missing or stale,
-though it may be slower. An index that is missing, or that has yet to take in an
-act, is not a breach.
+though it may be slower.
+
+**Behind is not wrong.** An index falls behind whenever an act is written, and a
+rebuild brings it up to date. None of these is a breach, and a validator SHOULD
+warn about each:
+
+- `index.yaml` or a segment is missing;
+- the root doesn't list a segment that is there;
+- the root's entries differ in any way from the acts of the open months;
+- a sealed month has acts and no segment. This is so even when they were merged
+  late: a segment keeps what it lists from changing, and there was none.
+
+An index file that isn't in the form below is a breach, and so is a segment that
+[disagrees with its month](#sharding). A rebuild puts the first right, once a
+segment at fault has been removed.
 
 The root lists the sealed segments and holds the entries for the open months:
 
@@ -920,20 +944,29 @@ entries:
     …
 ```
 
-Each entry mirrors exactly `id`, `skill`, `standing` and `timestamp`. Entries
-are sorted by `id`, and segments by `path`. Whose act it was is not in the
-index, so the index can't show whether an act is valid. A reader that relies on
-a version's standing uses the index to find that version's acts, and reads the
-acts themselves.
+The root has all three keys and a segment has both of its, with `[]` for a list
+that holds nothing. Each entry mirrors exactly `id`, `skill`, `standing` and
+`timestamp`, and has no other key. Entries are sorted by `id`, and segments by
+`path`. Whose act it was is not in the index, so the index can't show whether
+an act is valid. A reader that relies on a version's standing uses the index to
+find that version's acts, and reads the acts themselves.
 
 When a month seals, its entries move from the root to a new segment, and the
 root gains that segment's `path` and `count`, the number of files in the
-month's directory. A segment never changes once written. A sealed month with no
-acts has no segment. A rebuild writes the root and any segment that is missing,
-and MUST NOT rewrite one that exists: when a segment and its month disagree it
-fails, as validation does. It MUST NOT write the segment of a month that holds a
-file that is [not an act](#act), and names the file instead, so that the file can
-still be removed.
+month's directory, leaving out those whose names begin with a dot. A sealed
+month with no acts has no segment. A month that isn't sealed has none either:
+one that is there is a breach, and is put right by removing it and rebuilding.
+
+**A segment never changes on its own.** A rebuild writes the root and any
+segment that is missing, and MUST NOT rewrite one that exists, except as below:
+when a segment and its month disagree it fails, as validation does. It MUST NOT
+write the segment of a month that holds a file that is [not an act](#act), and
+names the file instead, so that the file can still be removed.
+
+When the person asks for it, a rebuild MAY write a segment anew to take in acts
+that were merged late, with its `count` in the root. It MUST refuse, naming the
+act, unless every act the segment lists is still there and is as its entry says,
+so that no removal is hidden.
 
 Two branches that each add an act both change `index.yaml`. The conflict is
 resolved by rebuilding it, never by hand.
@@ -1086,7 +1119,7 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). Twenty-four are settled, and 17 are still
+[its feedback](cli/SPEC-FEEDBACK.md). Thirty are settled, and 11 are still
 open.
 
 One other question is open:
