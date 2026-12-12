@@ -389,35 +389,57 @@ workspace can show that the version's files have changed.
 
 ### Current standing
 
-A version's current standing is that of its latest act: the one with the latest
-`timestamp` or, when two are equal, the one whose `id` sorts last. A reader
-asked for a version's history MUST give every act, in that order, with its
-`source` and `timestamp`.
+A version's acts are read in order of `timestamp` and, when two are equal, of
+`id`. Whether an act is valid can depend on the acts before it (see [Whose act
+it is](#whose-act-it-is)), so each is checked in turn against the valid acts
+before it, and a reader MUST skip an invalid one. The version's current
+standing is that of its latest valid act.
 
-A version with no acts has no standing. A reader reports it so, and MUST NOT
-present it as standing practice.
+A reader asked for a version's history MUST give every act, in that order, with
+its `source` and `timestamp`, and MUST mark the invalid ones.
+
+A version with no valid act has no standing. A reader reports it so, and MUST
+NOT present it as standing practice.
 
 Each version's standing is its own. More than one version of a skill may be
 `standing` at once, and a reader that offers only one offers the newest.
 
 ### Whose act it is
 
-**A harness may draft and try.** A harness may write `drafted` and `trial` acts
-for versions it wrote, on its own initiative.
-
-**Standing practice is the person's.** A harness MUST NOT make a version
-`standing` on its own initiative. An act whose `standing` is `standing` is
-valid only when it is one of these, and the act shows which:
+An act is the person's **decision** when it is one of these, and the act shows
+which:
 
 - **The person's own act.** Its `source.author` equals the workspace's
   `person`, and it has neither `harness` nor `policy`.
 - **An act under the person's policy.** It names the `policy`. Anyone may
   perform it, a harness included.
 
-A validator MUST report any other `standing` act as invalid, and a reader MUST
-ignore an invalid act when it works out a version's current standing.
+**Standing practice is the person's.** An act whose `standing` is `standing` is
+valid only when it is a decision. A harness MUST NOT make a version `standing`
+on its own initiative.
 
-A harness that performs the act under a policy writes it like this:
+**What the person decided, only the person changes.** Once a version has a
+valid decision, whatever standing it gave, a later act for that version is
+valid only when it is a decision too. A harness MUST NOT retire or demote such
+a version on its own initiative, or bring back into use one that the person
+retired.
+
+**A harness may draft, try and set aside its own.** For a version it wrote, and
+for which there is no decision yet, a harness may write `drafted`, `trial` and
+`retired` acts on its own initiative.
+
+A validator MUST report an act that breaks either of the first two rules as
+invalid. When the act follows a decision, the report names that decision as
+well.
+
+(Informative: a harness that finds a `standing` skill failing doesn't need an
+act to respond. Standing says what the practice is, not that it must be
+followed when it doesn't work. The harness can stop using the skill, tell the
+person, and draft and try a new version, while the decision about the old one
+waits for them.)
+
+A harness that makes a version `standing` under a policy writes the act like
+this:
 
 ```yaml
 id: act_01a2697b-6fc3-7c78-928d-fe8bf2d7d40f
@@ -448,10 +470,11 @@ given the person's act. It can show them the control, or act under a policy.)
 A `retired` act sets a version aside and keeps its trace. A writer MUST NOT
 delete or change the version's files, its `technes.yaml` or its earlier acts,
 then or later. A reader that looks up a retired version finds all of them, with
-`retired` as the latest act.
+`retired` as the latest valid act.
 
 A retired version MAY be given another standing by a later act, under the same
-rules as any other version.
+rules as any other version. One that the person retired therefore comes back
+only by another decision of theirs.
 
 ---
 
@@ -468,8 +491,9 @@ by whoever keeps it.
 
 **It is reported, never acted on.** Staleness does not change a version's
 standing. A stale version that is `standing` is still `standing` until an act
-says otherwise, and an implementation MUST NOT write an act only because a
-version became stale. It surfaces the staleness to the person.
+says otherwise. An implementation surfaces the staleness to the person, and
+MUST NOT write an act only because a version became stale, unless a policy of
+the person's says to and the act names it.
 
 **A missing source is not staleness.** A reference in `rests_on` or
 `drawn_from` that can't be resolved is *unresolved*. One that resolves to a
@@ -595,8 +619,9 @@ entries:
 
 Each entry mirrors exactly `id`, `skill`, `standing` and `timestamp`. Entries
 are sorted by `id`, and segments by `path`. Whose act it was is not in the
-index, so a reader that relies on a version being `standing` reads the act
-itself and checks it.
+index, so the index can't show whether an act is valid. A reader that relies on
+a version's standing uses the index to find that version's acts, and reads the
+acts themselves.
 
 When a month seals, its entries move from the root to a new segment, and the
 root gains that segment's `path` and `count`, the number of files in the
@@ -665,8 +690,11 @@ attest one that left nothing is open, and is raised as
 ### intentions
 
 In [intentions](https://github.com/nodelogicau/intentions), a harness may draft
-an intention and not make it firm, except under a policy the person holds. The
-rule for `standing` acts is the same rule applied to procedures. A person who
+an intention and not make it firm, except under a policy the person holds. A
+firm terminus, something the person means to keep doing for its own sake, is
+retired only by their own act, and a harness may retire a tentative one only if
+it wrote it. The rules for [whose act it is](#whose-act-it-is) are the same
+rules applied to procedures, except that a policy may also retire. A person who
 keeps their policies somewhere else can name those instead: `policy` is only a
 reference. The conditions an intentions policy can carry today are about
 selecting and firming intentions, so one can be named here but not evaluated
@@ -713,7 +741,8 @@ stays in their workspace.
 for the reasons it gave when they approved it.
 
 **The harness drafts, the person decides.** The one step that makes a practice
-the person's shows whose act it was, in a form a validator can check.
+the person's shows whose act it was, in a form a validator can check. Once they
+have decided, only they change it.
 
 **Report, don't repair.** A withdrawn reason is brought to the person. Nothing
 changes standing as a side effect.
@@ -735,10 +764,6 @@ skill or workspace invalid.
 
 Open questions:
 
-- **Who may retire, or demote.** Making a version `standing` is the person's.
-  The profile doesn't yet say whether a harness may write a `retired`, `trial`
-  or `drafted` act for a version the person made `standing`. As written, such
-  an act is valid, and shows who performed it.
 - **What a skill may be drawn from.** `drawn_from` is for episodes. Whether it
   should also admit something no episode records, such as the URL of a
   conversation, is open.
