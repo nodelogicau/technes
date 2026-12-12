@@ -1025,10 +1025,16 @@ An episode is never withdrawn, so `drawn_from` can't make a skill stale. One
 whose `source_status` is `gone` is reported as unavailable, and still says that
 something happened, and when.
 
-How a harness records its own use of a skill is for episodes to say. A use that
-left a tool call or a log can be a reference episode. Whether a harness may
-attest one that left nothing is open, and is raised as
-[an issue there](https://github.com/nodelogicau/episodes/issues/53).
+How a harness records its own use of a skill is for episodes to say, under
+[When an episode is
+recorded](https://github.com/nodelogicau/episodes#when-an-episode-is-recorded).
+A use with a record elsewhere, such as a CI run, can be a reference episode. A
+tool call in a conversation can be an inline one that holds the call and its
+result. A harness
+[never attests](https://github.com/nodelogicau/episodes#self-attested-acts) an
+act of its own: if a use left no record, an episode can show only that the
+harness said it happened. None of these names the skill that was used. A
+version learned from the use cites the episode, in `drawn_from`.
 
 ### intentions
 
@@ -1121,12 +1127,6 @@ change.
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
 [its feedback](cli/SPEC-FEEDBACK.md). Thirty are settled, and 11 are still
 open.
-
-One other question is open:
-
-- **How a harness records its own uses.** This is
-  [a question for episodes](https://github.com/nodelogicau/episodes/issues/53),
-  and nothing here depends on the answer.
 
 A registry that writes, searches and serves technes skills, a benchmark, and a
 site are left to later work.
