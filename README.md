@@ -197,7 +197,7 @@ drawn_from:
 |---|---|---|
 | `rests_on` | yes | A list of references to the claims the skill relies on. May be empty. |
 | `drawn_from` | yes | A list of references to the episodes the skill was learned from: records of what happened, in any form. May be empty. |
-| `supersedes` | when the version replaces another | A [version reference](#version-references) to the version this one replaces. |
+| `supersedes` | when the version replaces another | A [version reference](#version-references) to the version this one replaces, or a list of them when it replaces two or more. |
 
 The file MUST be present, and MUST hold both lists even when they are empty. An
 empty list says that no reason was recorded, which a reader can report; a
@@ -271,10 +271,12 @@ directory called `v2` can't hold a `SKILL.md`.
 The part of the path after `skills/` is the version's **skill path**:
 `search-web/v1/search-web`.
 
-**A new version names the one it supersedes.** The `supersedes` of `v<n>` MUST
-name `v<n-1>` of the same skill, and `v1` MUST NOT have one. Following
-`supersedes` from the newest version therefore reaches every earlier version in
-turn and ends at `v1`.
+**A new version names what it supersedes.** The `supersedes` of every version
+after `v1` MUST name the version before it: `v<n>` names `v<n-1>` of the same
+skill, and no other version of that skill. A version that replaces nothing MUST
+NOT have a `supersedes`, which is the usual case for a `v1`. A version that also
+replaces skills of other names says so [in the same
+field](#renaming-merging-and-splitting).
 
 This is the second version of the example, written when one more use taught one
 more rule:
@@ -290,12 +292,70 @@ drawn_from:
 supersedes: search-web/v1/search-web@sha256:7455bd41c7405e20576bdb23bba7ee9b28bfcd24a2b0b627372ce9f667ab2813
 ```
 
-Superseding a version changes nothing about its standing. `v1` keeps whatever
-standing it had until an act changes it.
+**Superseding passes nothing on.** It changes nothing about the standing of the
+version superseded, which keeps what it had until an act changes it, and gives
+the new version none. Nor does the new version take on the old one's reasons:
+each version's `rests_on` and `drawn_from` are its own, and a reader MUST NOT
+count a superseded version's entries as reasons of the version that replaced
+it.
 
 (Informative: two branches that each write `v2` collide on the same path, and
 the merge shows it. The later branch renumbers its version, and rewrites the
 version's acts to name the new path and digest, before it merges.)
+
+#### Renaming, merging and splitting
+
+A skill's name is part of its path, so a skill under a new name is a new skill
+and starts at `v1`. `supersedes` is what joins it to the old one. A version that
+replaces a skill of another name MUST name the version it replaces, and MUST
+NOT name more than one version of any skill: earlier ones are reached through
+that one. A `v1` can name versions of other skills only.
+
+- **Renaming.** The first version under the new name supersedes the last one
+  under the old name.
+- **Merging.** A version supersedes a version of each skill it takes in. It can
+  be the `v1` of a new skill, or the next version of one of them.
+- **Splitting.** Several skills each supersede the same version.
+
+When `supersedes` names one version it MUST be a string, and when it names two
+or more it MUST be a list, with no version named twice. A writer SHOULD put the
+version's own predecessor first, and the others after it in order of their
+skill path, by Unicode code point.
+
+`web-search/v1`, which is `search-web` renamed:
+
+```yaml
+rests_on:
+  - clm_01a24426-e78b-7e8e-8dbd-9d7381e74ef5
+drawn_from: []
+supersedes: search-web/v3/search-web@sha256:…
+```
+
+`search-web/v4`, which takes in `search-news`:
+
+```yaml
+rests_on:
+  - clm_01a24426-e78b-7e8e-8dbd-9d7381e74ef5
+drawn_from: []
+supersedes:
+  - search-web/v3/search-web@sha256:…
+  - search-news/v2/search-news@sha256:…
+```
+
+**Walking the lineage.** A reader that gives a version's lineage MUST follow
+every entry of every `supersedes` it meets. It reaches each earlier version of
+the skill, and every version of another skill that any of them replaced, and
+ends at versions with no `supersedes`. After a split and a merge it can come to
+one version by two routes, and reports it once. The walk always ends: a
+reference holds the digest of the version it names, so no two versions can each
+name the other.
+
+(Informative: superseding passes nothing on, so renaming a `standing` skill
+takes two decisions of the person's, one that makes the new name `standing` and
+one that retires the old. Until then the old name is still standing practice,
+and both can be. An implementation can point this out and offer the two as one
+step, provided it writes an act for each. A rename is undone in the same way, by
+a new version under the old name that supersedes the new one.)
 
 #### Version references
 
@@ -749,7 +809,8 @@ profile.
 - **Approval.** A host's approval covers the digests of all a skill's files,
   `technes.yaml` included, so what the person approved includes the reasons
   given. Acts are not among those files, so a change of standing revokes
-  nothing. A new version at an unchanging path does, as it should.
+  nothing. A new version at an unchanging path does, as it should. A renamed
+  skill is at a new path, so to a host it is a new skill, approved afresh.
 - **Standing isn't served.** The extension has no place for it. A server that
   lists only `standing` versions is presenting its own workspace's view, and
   the host still makes its own decision.
@@ -795,8 +856,11 @@ skill or workspace invalid.
 
 Open questions:
 
-- **Renaming.** Versions are chained within one name. How a skill that takes a
-  new name, or merges two others, says what it replaces is open.
+- **Skills from elsewhere.** How a skill copied or adapted from outside the
+  workspace says where it came from is open. `supersedes` doesn't fit: the
+  original isn't in the workspace, and isn't replaced. A copied skill can also
+  arrive with a `supersedes` that names versions the workspace doesn't have,
+  which a validator reports.
 - **More than one person.** A workspace has one `person`. Whose act makes a
   skill the standing practice of a team is open.
 - **How a harness records its own uses.** This is
