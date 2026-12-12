@@ -9,4 +9,4 @@
   in this repository's current text calls the question open.
 - [x] 2.2 The README's digests and anchors still check, the new text places no
   requirement on *episodes*, and the validator's tests pass.
-- [ ] 2.3 With the maintainer's agreement, close issue #7 once this is on `main`.
+- [x] 2.3 With the maintainer's agreement, close issue #7 once this is on `main`.
