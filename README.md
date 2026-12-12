@@ -955,6 +955,12 @@ examples say `technes/0.1` because that is the version this text is meant to
 become. Until it is declared, the text may change in ways that make an earlier
 skill or workspace invalid.
 
+`technes/0.1` will be declared once a validator has been built from this text
+and the Agent Skills specification alone, and every question it raised about
+the text has been settled. This text decides what the profile requires. Where a
+validator differs from it, either the validator is wrong or the text needs to
+change.
+
 One question is open:
 
 - **How a harness records its own uses.** This is
