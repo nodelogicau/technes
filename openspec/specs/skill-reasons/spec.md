@@ -7,7 +7,7 @@ Gives each skill a way back to its reasons: the claims it rests on and the episo
 ## Requirements
 
 ### Requirement: A skill names its reasons in technes.yaml
-A conforming skill SHALL carry a `technes.yaml` file at its root. The file SHALL list, under `rests_on`, references to the claims the skill relies on, and under `drawn_from`, references to the episodes it was learned from. Either list MAY be empty, but the file SHALL be present.
+A conforming skill SHALL carry a `technes.yaml` file at its root. The file SHALL list, under `rests_on`, references to the claims the skill relies on, and under `drawn_from`, references to records of what happened that it was learned from. Either list MAY be empty, but the file SHALL be present.
 
 #### Scenario: A skill's reasons are read
 - **WHEN** a reader opens a conforming skill's `technes.yaml`
@@ -30,3 +30,40 @@ The profile SHALL NOT describe `rests_on` as a skill's basis or evidence in the 
 #### Scenario: The relationship is described
 - **WHEN** the README explains `rests_on`
 - **THEN** it says that the skill points at the claims it follows, informally, and that a claim's evidence is its own `basis`
+
+### Requirement: drawn_from names records of what happened
+Each entry in `drawn_from` SHALL name a record of something that happened, in whatever form that record is kept. An entry SHALL NOT be required to name an object of any particular format. A writer SHALL NOT use `drawn_from` for a document, a belief or anything else that is not a record of a happening; what a skill relies on from such a source is a claim, named in `rests_on`.
+
+#### Scenario: A skill is learned in a conversation with no episode
+- **WHEN** a harness with no episodes workspace writes a skill learned in a conversation that has a URL
+- **THEN** it may name the conversation's URL in `drawn_from`
+
+#### Scenario: A skill is learned from a failed run
+- **WHEN** a harness writes a skill after a CI run failed
+- **THEN** it may name the run's URL in `drawn_from`
+
+#### Scenario: A step comes from a manual
+- **WHEN** a harness takes a step of a skill from a tool's manual
+- **THEN** the manual is not named in `drawn_from`, and what the harness relies on from it is a claim named in `rests_on`
+
+#### Scenario: A validator meets a URL
+- **WHEN** a validator checks a `drawn_from` entry that is the URL of a conversation
+- **THEN** it treats the entry as opaque and does not report it for not being an episode of any format
+
+### Requirement: The better record is preferred
+Where a writer can name more than one record of the same happening, the README SHALL say that it SHOULD name the one that says when the thing happened and whose record it is, and that is likely to last.
+
+#### Scenario: A conversation has a URL and an episode
+- **WHEN** a writer can name both a conversation's URL and a record of it that gives its time and its standpoint
+- **THEN** it names the record that gives them
+
+### Requirement: A reference grants no access
+A writer SHALL NOT put in `technes.yaml` a reference that gives whoever holds it access to what it names, such as a share link, a signed URL or a URL containing a credential. This SHALL apply to `rests_on` and `drawn_from` alike.
+
+#### Scenario: A conversation has a share link
+- **WHEN** a writer has both a share link to a conversation, which opens it for anyone, and a URL that asks the reader to sign in
+- **THEN** it does not write the share link, and may write the other
+
+#### Scenario: Only a link that grants access exists
+- **WHEN** the only URL a writer has for a record grants access to it
+- **THEN** it writes an identifier that names the record without opening it, or leaves the entry out

@@ -106,7 +106,8 @@ code, data or workspace from any other format. Where the normative text says
 
 - a **claim** is a statement, recorded somewhere, that whoever keeps it may
   later withdraw;
-- an **episode** is a record, kept somewhere, of something that happened.
+- an **episode** is a record, kept somewhere and in any form, of something that
+  happened. A conversation is one, and so is the log of a failed run.
 
 How either is recorded is outside the profile.
 
@@ -195,7 +196,7 @@ drawn_from:
 | Field | Required | Meaning |
 |---|---|---|
 | `rests_on` | yes | A list of references to the claims the skill relies on. May be empty. |
-| `drawn_from` | yes | A list of references to the episodes the skill was learned from. May be empty. |
+| `drawn_from` | yes | A list of references to the episodes the skill was learned from: records of what happened, in any form. May be empty. |
 | `supersedes` | when the version replaces another | A [version reference](#version-references) to the version this one replaces. |
 
 The file MUST be present, and MUST hold both lists even when they are empty. An
@@ -210,6 +211,31 @@ empty. It MUST treat what a string refers to as opaque: it checks neither its
 form nor whether it resolves. A writer MUST NOT put a claim's statement, an
 episode's content, or a quote from either anywhere in the file, comments
 included. A copy would go on saying what the original no longer does.
+
+**`drawn_from` names what happened, and nothing else.** An entry may name a
+conversation, a CI run, a pull request or a log directly, by its URL or by an
+identifier. A writer MUST NOT list a document, a belief, or anything else that
+isn't a record of something that happened. When a step comes from a tool's
+manual, what the skill relies on is what the manual says, which may be wrong or
+go out of date. That is a claim, and belongs in `rests_on`, where withdrawing it
+makes the skill [stale](#staleness).
+
+Where one happening has more than one record, a writer SHOULD name the one that
+says when it happened and whose record it is, and that is likely to last.
+
+**A reference opens nothing.** A writer MUST NOT put in `technes.yaml` a
+reference that gives whoever holds it access to what it names, such as a share
+link, a signed URL or a URL with a credential in it. A skill is made to be
+copied, and [a version's files never change](#versions), so a link written here
+can't be taken out again. The URL of something already public is fine, and so is
+one that asks its reader to sign in. Where the only URL grants access, the
+writer gives an identifier that names the record without opening it, or leaves
+the entry out.
+
+(Informative: a URL can also reveal something by its wording, such as the name
+of a private project, and an identifier avoids that too. A link that grants
+access and was written by mistake has to be revoked where it was issued.
+Retiring the version keeps the file, and the link with it.)
 
 **A skill points at claims; it does not have evidence.** `rests_on` is an
 informal pointer. It does not make the skill a conclusion drawn from those
@@ -677,9 +703,14 @@ travel can use a URL for the claim instead.
 ### episodes
 
 In [episodes](https://github.com/nodelogicau/episodes), the uses a skill was
-learned from are episodes, and `drawn_from` lists their ids. An episode is
-never withdrawn, so `drawn_from` can't make a skill stale. One whose
-`source_status` is `gone` is reported as unavailable, and still says that
+learned from are episodes, and `drawn_from` lists their ids. A skill can name a
+conversation or a log directly instead, but a bare URL doesn't say when the
+thing happened or whose record it is, what it returns can change, and it can
+stop resolving. An episode keeps the time and the standpoint, can hold a hash
+that shows a change, and is still a record when its source is gone.
+
+An episode is never withdrawn, so `drawn_from` can't make a skill stale. One
+whose `source_status` is `gone` is reported as unavailable, and still says that
 something happened, and when.
 
 How a harness records its own use of a skill is for episodes to say. A use that
@@ -764,9 +795,6 @@ skill or workspace invalid.
 
 Open questions:
 
-- **What a skill may be drawn from.** `drawn_from` is for episodes. Whether it
-  should also admit something no episode records, such as the URL of a
-  conversation, is open.
 - **Renaming.** Versions are chained within one name. How a skill that takes a
   new name, or merges two others, says what it replaces is open.
 - **More than one person.** A workspace has one `person`. Whose act makes a
