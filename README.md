@@ -125,8 +125,8 @@ Three roles conform separately, and one implementation may fill any of them:
   report each breach of a rule that can be checked from the files, naming the
   file, and MUST NOT change any file. It MUST NOT fail a skill because a
   reference in it can't be resolved, except a [version
-  reference](#version-references) to a version that should be in the workspace.
-  It also follows the rules for readers.
+  reference](#version-references), in an act or in `supersedes`, to a version
+  that should be in the workspace. It also follows the rules for readers.
 
 **What a breach is.** A validator reports a **breach** where the files depart
 from a MUST or a MUST NOT, or from a plain statement, in a normative section, of
@@ -293,6 +293,11 @@ one that asks its reader to sign in. Where the only URL grants access, the
 writer gives an identifier that names the record without opening it, or leaves
 the entry out.
 
+A validator MAY warn about an entry that looks as if it grants access, such as
+a URL with a password in it. It MUST NOT report one as a breach, since it can
+only guess, and MUST NOT repeat the entry in the warning: what a validator
+prints is often kept where more people can read it.
+
 (Informative: a URL can also reveal something by its wording, such as the name
 of a private project, and an identifier avoids that too. A link that grants
 access and was written by mistake has to be revoked where it was issued.
@@ -336,6 +341,19 @@ directory called `v2` can't hold a `SKILL.md`.
 
 The part of the path after `skills/` is the version's **skill path**:
 `search-web/v1/search-web`.
+
+**A skill under `skills/` is a version.** Every `SKILL.md` there MUST be at
+`skills/<name>/v<n>/<name>/SKILL.md`, or deeper inside a version, where it is
+one of the version's files and not a skill of the workspace. A validator MUST
+report any other as a breach. Other files outside a version are not part of the
+profile and not a breach. A validator SHOULD warn about one, which may be a
+version in the wrong place, unless its name or that of a directory under
+`skills/` that holds it begins with a dot.
+
+**Using a skill doesn't change it.** What runs a skill SHOULD NOT let it write
+into the version's directory. A file left there, such as the `__pycache__` that
+Python writes beside a script, [changes the version's
+digest](#version-references) until it is deleted.
 
 **A new version names what it supersedes.** The `supersedes` of every version
 after `v1` MUST name the version before it: `v<n>` names `v<n-1>` of the same
@@ -414,9 +432,10 @@ supersedes:
 every entry of every `supersedes` it meets. It reaches each earlier version of
 the skill, and every version of another skill that any of them replaced, and
 ends at versions with no `supersedes`. After a split and a merge it can come to
-one version by two routes, and reports it once. The walk always ends: a
-reference holds the digest of the version it names, so no two versions can each
-name the other.
+one version by two routes, and reports it once. It MUST NOT follow a reference
+whose digest is not that of the files at its path, and MUST say that it stopped
+there: those are not the files that were replaced. So the walk always ends,
+because no two versions can each name the other's digest.
 
 (Informative: superseding passes nothing on, so renaming a `standing` skill
 takes two decisions of the person's, one that makes the new name `standing` and
@@ -477,7 +496,10 @@ be found after it has been revised.
 
 The same field serves inside a workspace, for a skill based on another that
 stays in use. The entry is then a version reference, such as
-`search-web/v3/search-web@sha256:…`.
+`search-web/v3/search-web@sha256:…`. A validator MUST NOT check it against the
+workspace, because an entry of that form may name a version in someone else's.
+A version SHOULD NOT have the same entry in `adapted_from` and in `supersedes`,
+since the first is for a skill it does not replace.
 
 #### Version references
 
@@ -493,13 +515,13 @@ files the path held, so that a reader can tell whether it still holds them.
 
 The **version digest** is computed from the digests of the files:
 
-1. Take every file at any depth under the version's directory. Directories and
-   file permissions do not count. A version MUST NOT contain a symbolic link,
-   or a file whose path contains a line feed.
+1. Take every file at any depth under the version's directory, hidden files
+   included, except the three named below that a desktop adds. Directories and
+   file permissions do not count.
 2. For each file, write the line `sha256:<hex> <path>`, ended by a single line
    feed. `<hex>` is the lowercase hexadecimal SHA-256 of the file's raw bytes,
    and `<path>` is its path from the version's directory, with `/` between
-   segments, in UTF-8.
+   segments, in UTF-8 and exactly as it is, without Unicode normalisation.
 3. Sort the lines by `<path>`, comparing Unicode code points, with a string
    that is a prefix of another first.
 4. The version digest is `sha256:` followed by the lowercase hexadecimal
@@ -523,6 +545,24 @@ for it, so a host can compute the version digest of a served skill from its
 `resources` list without fetching a file. A git workspace should turn off line
 ending conversion for `skills/`, with `skills/** -text` in `.gitattributes`,
 because a converted file has a different digest.)
+
+**A version holds only regular files.** It MUST NOT contain a symbolic link, or
+anything else that is not a directory or a regular file, or a file whose path
+contains a line feed or is not valid UTF-8. A version that does has no digest,
+so no version reference matches it and no act gives it a standing.
+
+**Files a desktop adds are no part of it.** A file called exactly `.DS_Store`,
+`Thumbs.db` or `desktop.ini` is not part of the version that holds it, at any
+depth. Desktops write these when somebody looks at a directory, and that must
+not end a skill's standing. Since a change to one doesn't show in the digest, a
+reader MUST NOT serve one or use what it holds. A validator SHOULD warn about
+one.
+
+Nothing else is left out. A hidden file can be a script or a configuration, and
+Python runs what is in `__pycache__` in place of the script beside it. A writer
+SHOULD take a digest from a copy that holds only what it will share, such as a
+fresh clone, because an act that was shared with a digest of other files can't
+be corrected.
 
 In a workspace, a validator MUST report a version reference, in an act or in
 `supersedes`, whose path is not in the workspace, or whose digest is not that of
@@ -1149,8 +1189,7 @@ validator differs from it, either the validator is wrong or the text needs to
 change.
 
 That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). Thirty-five are settled, and 6 are still
-open.
+[its feedback](cli/SPEC-FEEDBACK.md). All of them are settled.
 
 A registry that writes, searches and serves technes skills, a benchmark, and a
 site are left to later work.
