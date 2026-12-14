@@ -10,9 +10,10 @@ claims it rests on and the episodes it was drawn from, how one version
 supersedes another, and how a skill becomes standing practice only on the
 person's word.
 
-> **Draft.** No version of the profile is declared yet. This text describes
-> what `technes/0.1` is meant to be, and may change until it is declared; see
-> [Status](#status).
+> **`technes/0.1`.** This document declares version 0.1 of the profile. The
+> declaration is the text at tag
+> [`v0.1`](https://github.com/nodelogicau/technes/tree/v0.1); see
+> [Conformance](#conformance) for what a later edit may change.
 
 ---
 
@@ -166,6 +167,17 @@ holds a `technes.yaml`, is a workspace. A skill is checked on its own wherever
 its directory lies, so its verdict is the same as for a copy of it somewhere
 else. To have its references to other versions checked, the workspace is given
 instead.
+
+**What is declared.** This document declares `technes/0.1`, the version that a
+skill's [declaration](#declaration) and a workspace's
+[`format`](#technesyaml-at-the-workspace-root) name. The declaration is the text
+at tag `v0.1` of this repository, and a later edit to the default branch does not
+change what `technes/0.1` means. An edit names a new version of the profile when
+it would change whether a skill or a workspace that follows `technes/0.1` is
+valid, the [digest](#version-references) of a version, or a version's [current
+standing](#current-standing), or would make a reader of `technes/0.1` misread a
+file. Any other edit, such as a clarification or an informative note, may be made
+under `technes/0.1`.
 
 ---
 
@@ -1178,18 +1190,16 @@ first, and stands without the rest of the family.
 
 ## Status
 
-This is a draft, and no version is declared. The examples say `technes/0.1`
-because that is the version this text is meant to become. Until it is declared,
-the text may change in ways that make an earlier skill or workspace invalid.
+`technes/0.1` is declared. The condition was that a validator had been built from
+the text and the Agent Skills specification alone, and that every question it
+raised about the text had been settled. That validator is in [`cli/`](cli/). It
+was built from a draft of this document, at a commit its README gives with
+[a record of what its builder read](cli/README.md#what-was-read). Building it
+raised 41 questions, listed in [its feedback](cli/SPEC-FEEDBACK.md). All of them
+are settled in this text, and the validator follows it on each.
 
-`technes/0.1` will be declared once a validator has been built from this text
-and the Agent Skills specification alone, and every question it raised about
-the text has been settled. This text decides what the profile requires. Where a
-validator differs from it, either the validator is wrong or the text needs to
-change.
-
-That validator is in [`cli/`](cli/). Building it raised 41 questions, listed in
-[its feedback](cli/SPEC-FEEDBACK.md). All of them are settled.
+This text decides what the profile requires. Where a validator differs from it,
+either the validator is wrong or the text needs to change.
 
 A registry that writes, searches and serves technes skills, a benchmark, and a
 site are left to later work.
