@@ -20,5 +20,5 @@
 
 ## 4. Release
 
-- [ ] 4.1 With the maintainer's agreement, tag `v0.1` on the commit that archives this
+- [x] 4.1 With the maintainer's agreement, tag `v0.1` on the commit that archives this
   change, and push `main` and the tag.
