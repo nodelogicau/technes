@@ -1192,11 +1192,21 @@ first, and stands without the rest of the family.
 
 `technes/0.1` is declared. The condition was that a validator had been built from
 the text and the Agent Skills specification alone, and that every question it
-raised about the text had been settled. That validator is in [`cli/`](cli/). It
+raised about the text had been settled. That validator is in
+[`cli/` at tag `v0.1`](https://github.com/nodelogicau/technes/tree/v0.1/cli). It
 was built from a draft of this document, at a commit its README gives with
-[a record of what its builder read](cli/README.md#what-was-read). Building it
-raised 41 questions, listed in [its feedback](cli/SPEC-FEEDBACK.md). All of them
-are settled in this text, and the validator follows it on each.
+[a record of what its builder read](https://github.com/nodelogicau/technes/blob/v0.1/cli/README.md#what-was-read).
+Building it raised 41 questions, listed in
+[its feedback](https://github.com/nodelogicau/technes/blob/v0.1/cli/SPEC-FEEDBACK.md).
+All of them are settled in this text, and the validator follows it on each.
+
+The validator now lives, with its history, in
+[`technes-cli`](https://github.com/nodelogicau/technes-cli), the tool that also
+writes and serves technes skills. Building the rest of that tool raised more
+questions, listed after the 41 in
+[its feedback](https://github.com/nodelogicau/technes-cli/blob/main/SPEC-FEEDBACK.md).
+They are open: no declared version settles them, and `technes/0.1` doesn't change
+because of them.
 
 This text decides what the profile requires. Where a validator differs from it,
 either the validator is wrong or the text needs to change.
