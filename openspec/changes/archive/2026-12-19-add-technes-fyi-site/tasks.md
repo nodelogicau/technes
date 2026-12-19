@@ -39,9 +39,9 @@
 
 ## 6. Deploy
 
-- [ ] 6.1 Merge to `main`
-- [ ] 6.2 Turn on Pages: deploy from `main`, `/docs`, custom domain `technes.fyi`
-- [ ] 6.3 Cloudflare: four apex `A` records, DNS-only, to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153
-- [ ] 6.4 When the certificate is issued, enforce HTTPS. Confirm that https://technes.fyi serves the page and the example's `SKILL.md` as committed
-- [ ] 6.5 Set the repository's homepage to https://technes.fyi
-- [ ] 6.6 Archive the change and sync its spec
+- [x] 6.1 Merge to `main`
+- [x] 6.2 Turn on Pages: deploy from `main`, `/docs`, custom domain `technes.fyi`
+- [x] 6.3 Cloudflare: four apex `A` records, DNS-only, to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153
+- [x] 6.4 When the certificate is issued, enforce HTTPS. Confirm that https://technes.fyi serves the page and the example's `SKILL.md` as committed
+- [x] 6.5 Set the repository's homepage to https://technes.fyi
+- [x] 6.6 Archive the change and sync its spec
