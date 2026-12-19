@@ -29,6 +29,14 @@ follows it next time. Skills are easy to copy, and the
 serves them from one host to another. This is procedural memory, and it is
 accumulating without its reasons.
 
+People keep procedures the same way. Renewing a certificate comes round once a
+year, too seldom to be practised. Whoever works out how to do it writes the
+steps down, and next year can't tell which of them still have a reason. Not
+every procedure needs this. One practised often enough becomes habit, and
+writing its steps down adds nothing. It is the rare procedure, or the one
+handed to a harness, that has to be consulted each time, and that is worth
+keeping as a skill.
+
 A skill says what to do. It doesn't say why, what experience taught it, or who
 decided that this is how things are done. Three things go wrong as a result:
 
@@ -62,16 +70,18 @@ Agent Skill to anything that has never heard of technes.
 ## The Approach
 
 **A skill needs its reasons, not a new form.** [*Forgetting*
-§8](https://forgetting.fyi/#procedural) argues that a harness's skills are its
-procedural memory, and that, like a person's habits, they need a way back to
-their reasons rather than a format of their own. A skill is know-how, a
-sequence of steps and choices, and is neither true nor false. The rules of
-thumb it follows *are* true or false, so they are claims, kept where claims are
-kept. [§9](https://forgetting.fyi/#episode-to-habit) describes the chain that
-makes this work: something happens, it happens again, a rule of thumb forms,
+§9](https://forgetting.fyi/#procedural) argues that a procedure which has to be
+consulted, because it comes round too seldom to be practised or has been handed
+to a harness, needs a way back to its reasons rather than a format of its own.
+A skill is know-how, a sequence of steps and choices, and is neither true nor
+false. The rules of thumb it follows *are* true or false, so they are claims,
+kept where claims are kept, and the uses they were learned from are episodes.
+[§10](https://forgetting.fyi/#episode-to-habit) describes how experience moves
+through the store: something happens, it happens again, a rule of thumb forms,
 and the rule becomes a way of acting. Each step can be let go of because the
-store keeps the citation back to the one before. technes writes down the last
-of those citations.
+store keeps the citation back to the one before. A procedure that is consulted
+never withdraws into habit, so technes keeps its way back instead: from the
+steps to the claims they rest on, and to the episodes they were drawn from.
 
 **A harness may draft; the person decides.** A harness can write a skill and
 try it without asking. Making it standing practice is the person's act, or an
@@ -1237,9 +1247,10 @@ digests.
 
 **Conceptual sources.**
 [*Forgetting*](https://forgetting.fyi), the argument the family shares:
-[§8](https://forgetting.fyi/#procedural) on procedural memory and whose
-practice it is, and [§9](https://forgetting.fyi/#episode-to-habit) on the way
-back from a habit to its reasons ·
+[§9](https://forgetting.fyi/#procedural) on procedural memory, the way back to
+its reasons, and whose practice it is, and
+[§10](https://forgetting.fyi/#episode-to-habit) on the chain from episode to
+habit ·
 Lisanne Bainbridge, "Ironies of automation" (1983), on people losing the skill
 they delegate and needing it when the automation fails.
 
