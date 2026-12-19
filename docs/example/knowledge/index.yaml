@@ -1,0 +1,27 @@
+format: dkf/0.2
+segments: []
+entries:
+  - id: clm_01a28b88-6bea-7098-83f8-ea1441752a28
+    type: claim
+    subject: par_01a28b88-6be3-7255-9c86-d00c839084ea
+    author: https://example.com/ada
+    scope: personal
+    topics:
+      - search
+    timestamp: 2026-12-18T23:41:43Z
+  - id: clm_01a28b88-6bf3-7a3d-a883-53583f03cae8
+    type: claim
+    subject: par_01a28b88-6be3-7255-9c86-d00c839084ea
+    author: https://example.com/ada
+    scope: personal
+    topics:
+      - search
+    timestamp: 2026-12-18T23:41:43Z
+  - id: par_01a28b88-6bdb-7db3-acf5-99d5f85aff4b
+    type: particular
+    uri: https://example.com/ada
+  - id: par_01a28b88-6be3-7255-9c86-d00c839084ea
+    type: particular
+    uri: https://example.com/tools/search
+retracted:
+  - clm_01a28b88-6bea-7098-83f8-ea1441752a28

@@ -1,0 +1,8 @@
+id: act_01a28b88-80ec-73d7-a052-4fc55b8b7438
+type: act
+skill: search-web/v1/search-web@sha256:43a1d046f74098c707621cd5c7a87dfb4fb706bed546d664a11783081ea941c5
+standing: trial
+source:
+  author: https://example.com/ada
+  harness: example-harness
+timestamp: 2026-12-18T23:41:48Z

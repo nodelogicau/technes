@@ -1,0 +1,9 @@
+format: dkf/0.2
+workspace:
+  id: 01a28b88-5b05-75b8-b9c4-c3b0a245f65a
+  base-uri: https://example.com/particulars/
+defaults:
+  scope: personal
+  source:
+    author: https://example.com/ada
+    harness: example-harness

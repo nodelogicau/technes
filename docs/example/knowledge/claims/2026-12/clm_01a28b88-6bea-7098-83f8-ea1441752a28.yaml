@@ -1,0 +1,20 @@
+id: clm_01a28b88-6bea-7098-83f8-ea1441752a28
+type: claim
+subject: par_01a28b88-6be3-7255-9c86-d00c839084ea
+content: The search tool returns only its first 100 results, and does not say when it has stopped there.
+source:
+  author: https://example.com/ada
+  harness: example-harness
+  document: https://example.com/runs/4821
+context:
+  scope: personal
+  topics:
+    - search
+timestamp: 2026-12-18T23:41:43Z
+evidential: observed
+retracted:
+  timestamp: 2026-12-18T23:45:32Z
+  reason: The search tool gained a cursor, and now returns every result a page at a time.
+  source:
+    author: https://example.com/ada
+    harness: example-harness

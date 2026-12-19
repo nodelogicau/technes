@@ -1,0 +1,7 @@
+id: act_01a28b8b-b3eb-72a9-9097-0d06e9b7b2e3
+type: act
+skill: search-web/v1/search-web@sha256:43a1d046f74098c707621cd5c7a87dfb4fb706bed546d664a11783081ea941c5
+standing: standing
+source:
+  author: https://example.com/ada
+timestamp: 2026-12-18T23:45:18Z

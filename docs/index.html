@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>technes</title>
+<meta name="description" content="technes — an open profile of Agent Skills for procedural memory that keeps its reasons: what a skill rests on, what it was drawn from, and who made it standing practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='6' fill='none' stroke='%238a3a78' stroke-width='4'/%3E%3Cpath d='M11 12h10M16 12v10' stroke='%238a3a78' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<!--
+  The figure in the proof section is a static rendering of the installed
+  technes binary's own output on the invented example in docs/example:
+    technes show search-web - -history - -json, and
+    technes stale - -json
+  each run with - -workspace docs/example/practice and
+  - -claims docs/example/knowledge (remove the spaces in the flags; written
+  this way so this comment can't be mistaken for the command), rendered by
+  docs/reasons-figure.py between the REASONS-FIGURE markers. Ids and digests
+  are omitted; every element carries a native SVG <title> tooltip with the
+  output it was drawn from. To regenerate:
+    python3 docs/reasons-figure.py
+  Outside the terminal section and that figure, the page names no field or
+  CLI verb, so a rename in the specification cannot make its prose false.
+  Everything it says is said in the README's Problem, Purpose, Approach,
+  Standing, Staleness, Relation to Other Formats, Design Principles and
+  Status sections.
+-->
+<style>
+  :root {
+    --bg: #faf9f7;
+    --fg: #1f2430;
+    --muted: #5b6270;
+    --line: #d8d5cf;
+    --card: #ffffff;
+    --accent: #8a3a78;
+    --accent-soft: #f5e8f1;
+    --stale: #b3341f;
+    --code-bg: #171c26;
+    --code-fg: #e6e9ef;
+    --prompt: #e29ad0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c;
+      --fg: #e8e6e1;
+      --muted: #a0a7b3;
+      --line: #2c313d;
+      --card: #1a1e27;
+      --accent: #e29ad0;
+      --accent-soft: #2f1c2b;
+      --stale: #e0604a;
+      --code-bg: #0c0e13;
+      --code-fg: #dfe3ea;
+      --prompt: #e29ad0;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  main, footer { display: block; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 1.25rem; }
+  section { padding: 3.5rem 0; }
+  section + section { border-top: 1px solid var(--line); }
+
+  h1, h2 { line-height: 1.15; letter-spacing: -0.015em; }
+  h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); margin: 0.5rem 0 1rem; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin: 0 0 0.75rem; }
+  p.lead { font-size: 1.125rem; color: var(--muted); max-width: 44rem; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .eyebrow {
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin: 0;
+  }
+  .hero { text-align: center; padding-top: 4.5rem; }
+  .hero p.lead { margin: 0 auto 1.75rem; }
+  .cta { display: inline-block; margin: 0.25rem 0.4rem; padding: 0.65rem 1.3rem;
+    border-radius: 999px; text-decoration: none; font-weight: 600; }
+  .cta.primary { background: var(--accent); color: var(--bg); }
+  .cta.ghost { color: var(--accent); border: 1.5px solid var(--accent); }
+  p.credit { font-size: 0.875rem; color: var(--muted); text-align: center;
+    max-width: 40rem; margin: 1.25rem auto 0; }
+
+  figure { margin: 2.25rem 0 0; }
+  .diagram-wrap { overflow-x: auto; }
+  .diagram-wrap svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  svg.min640 { min-width: 640px; }
+  svg.min720 { min-width: 720px; }
+  figcaption { font-size: 0.9rem; color: var(--muted); text-align: center; margin-top: 0.75rem; }
+
+  /* diagram vocabulary, shared with particulars.fyi, intentions.fyi and episodes.fyi */
+  svg text { fill: var(--fg); font-family: inherit; font-size: 15px; }
+  svg .small { font-size: 12.5px; }
+  svg .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  svg .lbl { fill: var(--muted); font-size: 13px; }
+  svg .accent-t { fill: var(--accent); font-weight: 600; }
+  svg .stale-t { fill: var(--stale); font-weight: 600; }
+  svg .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  svg .box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+  svg .box-stale { fill: var(--card); stroke: var(--stale); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  svg .edge-dash { stroke-dasharray: 5 5; }
+  svg .head { fill: var(--muted); }
+  svg .divider { stroke: var(--line); stroke-dasharray: 3 6; stroke-width: 1.5; }
+  svg a text { fill: var(--accent); text-decoration: underline; }
+  svg .trace { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+
+  .kicker {
+    font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 650; text-align: center;
+    max-width: 38rem; margin: 2.5rem auto 0; line-height: 1.5;
+  }
+  .kicker span { color: var(--accent); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem; margin-top: 2.25rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 1.1rem 1.2rem; }
+  .card h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .card p { margin: 0; font-size: 0.925rem; color: var(--muted); }
+
+  pre.term {
+    background: var(--code-bg); color: var(--code-fg); border-radius: 12px;
+    padding: 1.25rem 1.4rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.7;
+    margin: 1.75rem 0;
+  }
+  pre.term .p { color: var(--prompt); user-select: none; }
+
+  .links { margin: 1.5rem 0 0; padding: 0; list-style: none;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-weight: 600; }
+  .roadmap {
+    margin-top: 2.5rem; padding: 0.85rem 1.2rem; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--card); font-size: 0.925rem; color: var(--muted);
+  }
+  .roadmap strong { color: var(--fg); }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem;
+    font-size: 0.875rem; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 1 · HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">technes &middot; an open profile for procedural memory</p>
+      <h1>A habit outlives its reason.</h1>
+      <p class="lead">Harnesses now write their own skills. A skill says what to do, but
+        not why, what taught it, or who decided that this is how things are done. technes
+        is a way back from a skill to its reasons, and leaves the skill itself as it was.
+        Declared as technes/0.1, with a tool that writes, checks and serves it.</p>
+      <p>
+        <a class="cta primary" href="#start">Get started</a>
+        <a class="cta ghost" href="https://github.com/nodelogicau/technes#readme">Read the spec</a>
+      </p>
+
+      <figure>
+        <div class="diagram-wrap">
+        <svg class="min640" viewBox="0 0 780 280" role="img" aria-labelledby="hero-title hero-desc">
+          <title id="hero-title">A skill whose reason has gone</title>
+          <desc id="hero-desc">On the left, a belief: the search tool returns only its
+            first hundred results. It has been withdrawn, because the tool gained a
+            cursor. On the right, a skill learned from that belief: when there are
+            exactly a hundred results, assume there are more, and split the query. It is
+            still followed. Nothing joins the two, so nothing notices.</desc>
+          <text x="170" y="30" text-anchor="middle" class="lbl" font-weight="600">what was believed</text>
+          <text x="590" y="30" text-anchor="middle" class="lbl" font-weight="600">what is still done</text>
+
+          <!-- the belief -->
+          <rect x="30" y="56" width="280" height="140" rx="12" class="box-stale"/>
+          <text x="50" y="86" class="stale-t small">withdrawn</text>
+          <text x="50" y="112" class="small">The search tool returns only</text>
+          <text x="50" y="132" class="small">its first hundred results.</text>
+          <text x="50" y="168" class="lbl small">why: the tool gained a cursor</text>
+
+          <!-- the skill -->
+          <rect x="430" y="56" width="320" height="140" rx="12" class="box-accent"/>
+          <text x="450" y="86" font-weight="600">Search the web</text>
+          <text x="450" y="112" class="small">If there are exactly 100 results,</text>
+          <text x="450" y="132" class="small">assume there are more. Split the</text>
+          <text x="450" y="152" class="small">query until every part returns fewer.</text>
+          <text x="450" y="180" class="accent-t small">still followed</text>
+
+          <path d="M314,126 L426,126" class="edge edge-dash"/>
+          <text x="370" y="116" text-anchor="middle" class="stale-t small">no way</text>
+          <text x="370" y="146" text-anchor="middle" class="stale-t small">back</text>
+
+          <text x="390" y="248" text-anchor="middle" class="lbl">the belief is gone; the step it taught carries on, and nobody notices</text>
+        </svg>
+        </div>
+        <figcaption>A skill says what to do. Without its reasons, it can&rsquo;t say why, or
+          when the why has gone.</figcaption>
+      </figure>
+
+      <p class="credit">After <a href="https://forgetting.fyi/#procedural"><cite>Forgetting</cite>
+        &sect;8</a>, on a harness&rsquo;s skills as its procedural memory, and
+        <a href="https://forgetting.fyi/#episode-to-habit">&sect;9</a>, on the way back from a
+        habit to its reasons; and Lisanne Bainbridge, &ldquo;Ironies of automation&rdquo; (1983),
+        on people losing the skill they delegate and needing it when the automation fails.</p>
+    </div>
+  </section>
+
+  <!-- 2 · ONE SKILL, TWO FATES -->
+  <section id="two-fates">
+    <div class="wrap">
+      <h2>One skill, two fates</h2>
+      <p class="lead">A harness finds that its search tool returns only its first hundred
+        results, and writes a skill that works around it. Then the tool gains a cursor, and
+        the belief about it is withdrawn. What happens to the skill depends on whether it
+        kept its reasons.</p>
+
+      <figure>
+        <div class="diagram-wrap">
+        <svg class="min640" viewBox="0 0 780 390" role="img" aria-labelledby="fates-title fates-desc">
+          <title id="fates-title">One skill, two fates</title>
+          <desc id="fates-desc">On the left, the skill is kept on its own. The belief it
+            was learned from is withdrawn somewhere else, and the skill carries on: nobody
+            notices, the person can't see why it does what it does, and nothing shows
+            whether anyone decided on it. On the right, the same skill points at the claims
+            it rests on and at the run it was learned from, and the person made it standing
+            practice. When one claim is withdrawn, the skill is reported to the person as
+            stale, naming that claim, and stays as it was until they decide.</desc>
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="head"/>
+            </marker>
+          </defs>
+          <text x="195" y="30" text-anchor="middle" class="lbl" font-weight="600">a skill on its own</text>
+          <text x="590" y="30" text-anchor="middle" class="lbl" font-weight="600">a skill with its reasons</text>
+          <line x1="390" y1="20" x2="390" y2="366" class="divider"/>
+
+          <!-- left: on its own -->
+          <rect x="50" y="52" width="290" height="92" rx="12" class="box"/>
+          <text x="70" y="80" font-weight="600">Search the web</text>
+          <text x="70" y="104" class="small">steps to follow</text>
+          <text x="70" y="126" class="lbl small">no why &middot; no history &middot; no decision</text>
+
+          <rect x="50" y="214" width="290" height="62" rx="10" class="box-stale"/>
+          <text x="70" y="238" class="stale-t small">withdrawn, somewhere else</text>
+          <text x="70" y="260" class="small">the tool stops at a hundred results</text>
+
+          <text x="195" y="184" text-anchor="middle" class="lbl small">nothing joins them</text>
+          <text x="195" y="318" text-anchor="middle" class="stale-t small">carries on &middot; nobody notices</text>
+          <text x="195" y="352" text-anchor="middle" class="lbl">a harness&rsquo;s first try and a settled practice look the same</text>
+
+          <!-- right: with its reasons -->
+          <rect x="430" y="52" width="320" height="92" rx="12" class="box-accent"/>
+          <text x="450" y="80" font-weight="600">Search the web</text>
+          <text x="450" y="104" class="small">the same steps</text>
+          <text x="450" y="126" class="accent-t small">standing practice, by the person&rsquo;s word</text>
+
+          <rect x="430" y="196" width="150" height="80" rx="10" class="box-stale"/>
+          <text x="444" y="220" class="stale-t small">withdrawn</text>
+          <text x="444" y="242" class="small">stops at a</text>
+          <text x="444" y="260" class="small">hundred results</text>
+
+          <rect x="600" y="196" width="150" height="80" rx="10" class="box"/>
+          <text x="614" y="220" class="small" font-weight="600">still holds</text>
+          <text x="614" y="242" class="small">can search by</text>
+          <text x="614" y="260" class="small">date range</text>
+
+          <path d="M505,148 L505,192" class="edge" marker-end="url(#ah2)"/>
+          <path d="M675,148 L675,192" class="edge" marker-end="url(#ah2)"/>
+          <text x="590" y="176" text-anchor="middle" class="lbl small">rests on</text>
+
+          <text x="590" y="318" text-anchor="middle" class="accent-t small">reported to the person, naming the claim</text>
+          <text x="590" y="352" text-anchor="middle" class="lbl">and still standing until they decide</text>
+        </svg>
+        </div>
+        <figcaption>The same skill, kept as steps and kept with its reasons.</figcaption>
+      </figure>
+
+      <p class="kicker">Skills are easy to copy and serve from host to host.
+        <span>Their reasons are not going with them.</span></p>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Nothing notices when the reason goes</h3>
+          <p>The search tool gains a cursor, the belief about it is withdrawn, and the
+            skill built on that belief carries on, the way a habit outlives its reason.</p>
+        </div>
+        <div class="card">
+          <h3>The person can&rsquo;t see why</h3>
+          <p>Someone who delegated the work no longer practises it. If they also can&rsquo;t
+            find out why the harness does it this way, they can&rsquo;t step in when it
+            fails.</p>
+        </div>
+        <div class="card">
+          <h3>Nobody decided</h3>
+          <p>A harness&rsquo;s first attempt and a practice the person settled on look the
+            same on disk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · WHO DECIDED? -->
+  <section id="decided">
+    <div class="wrap">
+      <h2>Who decided?</h2>
+      <p class="lead">A harness can write a skill and try it without asking. Making it
+        standing practice is the person&rsquo;s act, or an act under a policy the person set:
+        a practice is theirs because they took it up, not because something observed that
+        they seem to have it. Once they have decided, only they change it. No file can prove
+        that an act was really the person&rsquo;s, so these are rules for whoever writes: a
+        harness must not make a skill standing practice on its own initiative.</p>
+
+      <figure>
+        <div class="diagram-wrap">
+        <svg class="min640" viewBox="0 0 780 330" role="img" aria-labelledby="who-title who-desc">
+          <title id="who-title">A harness drafts; the person decides</title>
+          <desc id="who-desc">Above, the path of one version. A harness may draft it and
+            put it on trial, for a version it wrote that the person hasn't decided about.
+            Making it standing practice is the person's act, or one under a policy they
+            set, and after that only they change it. A version may be set aside, and keeps
+            its files and its history. Below, versions: version 1 is fixed once written,
+            steps and reasons together. A better step or a newly found reason is version 2,
+            and is decided on afresh.</desc>
+          <defs>
+            <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="head"/>
+            </marker>
+          </defs>
+          <text x="210" y="30" text-anchor="middle" class="lbl" font-weight="600">a harness may, for its own</text>
+          <text x="560" y="30" text-anchor="middle" class="lbl" font-weight="600">only the person, or a policy they set</text>
+
+          <rect x="30" y="48" width="160" height="70" rx="10" class="box"/>
+          <text x="110" y="80" text-anchor="middle" font-weight="600">drafted</text>
+          <text x="110" y="102" text-anchor="middle" class="lbl small">written, not yet used</text>
+
+          <rect x="230" y="48" width="160" height="70" rx="10" class="box"/>
+          <text x="310" y="80" text-anchor="middle" font-weight="600">on trial</text>
+          <text x="310" y="102" text-anchor="middle" class="lbl small">used, to see if it works</text>
+
+          <rect x="440" y="48" width="240" height="70" rx="10" class="box-accent"/>
+          <text x="560" y="80" text-anchor="middle" font-weight="600">standing practice</text>
+          <text x="560" y="102" text-anchor="middle" class="accent-t small">the person&rsquo;s decision</text>
+
+          <path d="M190,83 L226,83" class="edge" marker-end="url(#ah3)"/>
+          <path d="M390,83 L436,83" class="edge" marker-end="url(#ah3)"/>
+          <line x1="415" y1="40" x2="415" y2="150" class="divider"/>
+
+          <text x="560" y="144" text-anchor="middle" class="small">after that, only they change it</text>
+          <text x="210" y="144" text-anchor="middle" class="small">or set aside: kept, with its history</text>
+
+          <line x1="30" y1="178" x2="750" y2="178" class="divider"/>
+          <text x="390" y="206" text-anchor="middle" class="lbl" font-weight="600">what was approved is what runs</text>
+
+          <rect x="80" y="226" width="250" height="70" rx="10" class="box"/>
+          <text x="100" y="254" font-weight="600">version 1</text>
+          <text x="100" y="278" class="small">steps and reasons, fixed once written</text>
+
+          <rect x="450" y="226" width="250" height="70" rx="10" class="box"/>
+          <text x="470" y="254" font-weight="600">version 2</text>
+          <text x="470" y="278" class="small">a better step or a newly found reason</text>
+
+          <path d="M450,261 L334,261" class="edge" marker-end="url(#ah3)"/>
+          <text x="392" y="252" text-anchor="middle" class="lbl small">replaces</text>
+          <text x="575" y="318" text-anchor="middle" class="lbl small">decided on afresh</text>
+        </svg>
+        </div>
+        <figcaption>A skill can&rsquo;t quietly gain a justification it didn&rsquo;t have when
+          the person approved it.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 · IT REPORTS. IT NEVER REPAIRS. -->
+  <section id="report">
+    <div class="wrap">
+      <h2>It reports. It never repairs.</h2>
+      <p class="lead">When a claim a skill rests on is withdrawn by whoever keeps it, the
+        skill is reported as stale, and the report names the claim. Nothing else happens to
+        it: it stays standing practice until the person says otherwise, because whether the
+        practice should go too is theirs to judge. A reason that can&rsquo;t be reached is
+        not a reason that was wrong, so it is never reported as stale. And a skill that is
+        set aside keeps its files, its reasons and its history, so that why it was dropped
+        can still be asked.</p>
+
+      <figure>
+        <div class="diagram-wrap">
+        <svg class="min640" viewBox="0 0 800 340" role="img" aria-labelledby="fam-title fam-desc">
+          <title id="fam-title">Four formats, by reference</title>
+          <desc id="fam-desc">Three boxes in a row: intentions, what a person means to do;
+            particulars, what is believed; episodes, what happened. Below them, technes,
+            the know-how and its reasons. Two arrows leave technes: a skill rests on claims
+            in particulars, and is drawn from episodes. Two arrows leave particulars: a
+            claim cites an episode as evidence, and the intention it bears on. No arrow
+            ends at technes, because no record in the others names the skill that was
+            used, and none joins technes and intentions.</desc>
+          <defs>
+            <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="head"/>
+            </marker>
+          </defs>
+          <text x="130" y="30" text-anchor="middle" class="lbl" font-weight="600">what is meant</text>
+          <text x="400" y="30" text-anchor="middle" class="lbl" font-weight="600">what is believed</text>
+          <text x="670" y="30" text-anchor="middle" class="lbl" font-weight="600">what happened</text>
+
+          <a href="https://intentions.fyi">
+            <rect x="20" y="44" width="220" height="110" rx="14" class="box"/>
+            <text x="130" y="76" text-anchor="middle" font-weight="600">intentions</text>
+            <text x="130" y="100" text-anchor="middle" class="small">what a person means</text>
+            <text x="130" y="118" text-anchor="middle" class="small">to do with their time</text>
+            <text x="130" y="142" text-anchor="middle" class="small">intentions.fyi</text>
+          </a>
+
+          <a href="https://particulars.fyi">
+            <rect x="290" y="44" width="220" height="110" rx="14" class="box"/>
+            <text x="400" y="76" text-anchor="middle" font-weight="600">particulars</text>
+            <text x="400" y="100" text-anchor="middle" class="small">what is believed,</text>
+            <text x="400" y="118" text-anchor="middle" class="small">and can be withdrawn</text>
+            <text x="400" y="142" text-anchor="middle" class="small">particulars.fyi</text>
+          </a>
+
+          <a href="https://episodes.fyi">
+            <rect x="560" y="44" width="220" height="110" rx="14" class="box"/>
+            <text x="670" y="76" text-anchor="middle" font-weight="600">episodes</text>
+            <text x="670" y="100" text-anchor="middle" class="small">what happened, and</text>
+            <text x="670" y="118" text-anchor="middle" class="small">where the record lives</text>
+            <text x="670" y="142" text-anchor="middle" class="small">episodes.fyi</text>
+          </a>
+
+          <path d="M510,99 L556,99" class="edge" marker-end="url(#ah4)"/>
+          <path d="M290,99 L244,99" class="edge" marker-end="url(#ah4)"/>
+          <text x="533" y="91" text-anchor="middle" class="lbl small">cites</text>
+          <text x="267" y="91" text-anchor="middle" class="lbl small">cites</text>
+
+          <rect x="400" y="214" width="250" height="90" rx="14" class="box-accent"/>
+          <text x="525" y="244" text-anchor="middle" font-weight="600">technes</text>
+          <text x="525" y="268" text-anchor="middle" class="small">know-how, and its reasons</text>
+          <text x="525" y="290" text-anchor="middle" class="lbl small">this profile</text>
+
+          <path d="M450,210 L420,158" class="edge" marker-end="url(#ah4)"/>
+          <path d="M600,210 L640,158" class="edge" marker-end="url(#ah4)"/>
+          <text x="420" y="192" text-anchor="end" class="lbl small">rests on claims</text>
+          <text x="630" y="192" class="lbl small">drawn from episodes</text>
+
+          <text x="200" y="232" text-anchor="middle" class="accent-t small">nothing points into technes:</text>
+          <text x="200" y="252" text-anchor="middle" class="small">no record in the others</text>
+          <text x="200" y="270" text-anchor="middle" class="small">names the skill that was used</text>
+        </svg>
+        </div>
+        <figcaption>The formats meet by reference, and nothing points into technes.
+          <a href="https://forgetting.fyi">Forgetting</a> argues that a harness&rsquo;s skills
+          are its procedural memory, and need a way back to their reasons rather than a format
+          of their own.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 · PROOF -->
+  <section id="proof">
+    <div class="wrap">
+      <h2>Read by a second reader</h2>
+      <p class="lead">technes/0.1 was declared once a validator had been built from the
+        text and the Agent Skills specification alone, and every question it raised about
+        the text had been settled. Building it raised
+        <a href="https://github.com/nodelogicau/technes-cli/blob/main/SPEC-FEEDBACK.md">forty-one
+        questions</a>, and all forty-one are settled. Building the rest of the tool raised
+        five more, and all five are open: no declared version settles them. Below is that
+        tool&rsquo;s own output on an invented example in this site&rsquo;s repository:
+        Ada&rsquo;s search skill, made standing practice by her, resting on two claims, one
+        of them since withdrawn because the search tool gained a cursor.</p>
+
+      <figure>
+        <div class="diagram-wrap">
+<!-- REASONS-FIGURE:BEGIN -->
+<svg class="min720" viewBox="0 0 820 510" role="img" aria-labelledby="proof-title proof-desc">
+  <title id="proof-title">search-web, as the binary shows it</title>
+  <desc id="proof-desc">On the left, version 1 of the skill, with its standing. On the right, the claims it rests on, each marked in words as withdrawn or as still holding, with the reason given for a withdrawal, and the record it was drawn from. Below, the acts about the version in order, each saying whose it was, and then the withdrawal, after which the standing is unchanged.</desc>
+  <defs>
+    <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+  </defs>
+  <text x="120" y="30" text-anchor="middle" class="lbl" font-weight="600">the version</text>
+  <text x="560" y="30" text-anchor="middle" class="lbl" font-weight="600">its reasons</text>
+  <g><title>search-web/v1/search-web · profile technes/0.1 · standing: standing · stale: true</title>
+    <rect x="20" y="50" width="200" height="264" rx="12" class="box-accent"/>
+    <text x="40" y="82" font-weight="600">search-web</text>
+    <text x="40" y="104" class="small lbl">version 1</text>
+    <text x="40" y="134" class="accent-t">standing</text>
+    <text x="40" y="162" class="stale-t small">1 of 2 reasons withdrawn</text>
+    <text x="40" y="182" class="small lbl">reported to Ada,</text>
+    <text x="40" y="200" class="small lbl">standing unchanged</text>
+  </g>
+  <g><title>withdrawn · recorded by example-harness, for Ada · at 2026-12-18T23:41:43Z · withdrawn by example-harness, for Ada · at 2026-12-18T23:45:32Z</title>
+    <rect x="320" y="50" width="480" height="112" rx="10" class="box-stale"/>
+    <text x="336" y="74" class="small stale-t">withdrawn · 23:45 UTC</text>
+    <text x="336" y="92" class="small">The search tool returns only its first 100 results, and does not</text>
+    <text x="336" y="110" class="small">say when it has stopped there.</text>
+    <text x="336" y="128" class="small lbl">why: The search tool gained a cursor, and now returns every</text>
+    <text x="336" y="146" class="small lbl">result a page at a time.</text>
+  </g>
+  <path d="M220,106 L316,106" class="edge" marker-end="url(#ahp)"/>
+  <g><title>stands · recorded by example-harness, for Ada · at 2026-12-18T23:41:43Z</title>
+    <rect x="320" y="178" width="480" height="76" rx="10" class="box"/>
+    <text x="336" y="202" class="small" font-weight="600">still holds</text>
+    <text x="336" y="220" class="small">The search tool can restrict a query to results published within</text>
+    <text x="336" y="238" class="small">a date range.</text>
+  </g>
+  <path d="M220,216 L316,216" class="edge" marker-end="url(#ahp)"/>
+  <text x="270" y="98" text-anchor="middle" class="lbl small">rests on</text>
+  <g><title>unresolved: this tool doesn&#x27;t look up what a skill was drawn from</title>
+    <rect x="320" y="270" width="480" height="44" rx="10" class="trace"/>
+    <text x="336" y="292" class="small" font-weight="600">drawn from · not looked up</text>
+    <text x="336" y="310" class="small lbl">https://example.com/runs/4821</text>
+  </g>
+  <path d="M220,292 L316,292" class="edge edge-dash" marker-end="url(#ahp)"/>
+  <text x="270" y="284" text-anchor="middle" class="lbl small">drawn from</text>
+  <line x1="20" y1="340" x2="800" y2="340" class="divider"/>
+  <text x="20" y="368" class="lbl" font-weight="600">who decided · 18 December 2026</text>
+  <g><title>drafted · by example-harness, for Ada · at 2026-12-18T23:41:48Z · not a decision</title>
+    <rect x="20" y="380" width="180" height="74" rx="8" class="box"/>
+    <text x="32" y="402" font-weight="600">drafted</text>
+    <text x="32" y="422" class="small">23:41 UTC</text>
+    <text x="32" y="442" class="small lbl">example-harness, for Ada</text>
+  </g>
+  <g><title>trial · by example-harness, for Ada · at 2026-12-18T23:41:48Z · not a decision</title>
+    <rect x="220" y="380" width="180" height="74" rx="8" class="box"/>
+    <text x="232" y="402" font-weight="600">on trial</text>
+    <text x="232" y="422" class="small">23:41 UTC</text>
+    <text x="232" y="442" class="small lbl">example-harness, for Ada</text>
+  </g>
+  <path d="M200,417 L217,417" class="edge" marker-end="url(#ahp)"/>
+  <g><title>standing · by Ada, by hand · at 2026-12-18T23:45:18Z · a decision</title>
+    <rect x="420" y="380" width="180" height="74" rx="8" class="box-accent"/>
+    <text x="432" y="402" font-weight="600">standing</text>
+    <text x="432" y="422" class="small">23:45 UTC</text>
+    <text x="432" y="442" class="accent-t small">Ada, by hand</text>
+  </g>
+  <path d="M400,417 L417,417" class="edge" marker-end="url(#ahp)"/>
+  <g><title>withdrawn by example-harness, for Ada · at 2026-12-18T23:45:32Z</title>
+    <rect x="620" y="380" width="180" height="74" rx="8" class="box-stale"/>
+    <text x="632" y="402" class="stale-t">a reason withdrawn</text>
+    <text x="632" y="422" class="small">23:45 UTC</text>
+    <text x="632" y="442" class="small lbl">standing unchanged</text>
+  </g>
+  <path d="M600,417 L617,417" class="edge" marker-end="url(#ahp)"/>
+  <text x="800" y="496" text-anchor="end" class="small lbl">2 reasons · 3 acts · drawn by technes 0.4.0</text>
+</svg>
+<!-- REASONS-FIGURE:END -->
+        </div>
+        <figcaption>An invented example, drawn by technes 0.4.0: Ada and her harness are at
+          example.com, and her decision was typed by a person at a terminal. One reason of two
+          was withdrawn. The report names it, the other still holds, and the skill is still
+          standing practice. Hover a box for the output it was drawn from.
+          Clone <a href="https://github.com/nodelogicau/technes/tree/main/docs/example">the
+          workspaces</a> and run it yourself.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 · START -->
+  <section id="start">
+    <div class="wrap">
+      <h2>Start in your terminal</h2>
+      <p class="lead">Install the CLI and make a workspace for one person. A harness drafts a
+        skill with its reasons and puts it on trial. Making it standing practice is yours, at
+        a terminal, and no option answers for you.</p>
+
+      <pre class="term"><code><span class="p">$</span> brew install nodelogicau/tap/technes
+<span class="p">$</span> technes init ./practice --person https://example.com/you
+<span class="p">$</span> cd practice
+<span class="p">$</span> technes draft ../search-web --harness my-harness \
+    --rests-on &lt;claim&gt; --drawn-from https://ci.example.com/runs/4821
+<span class="p">$</span> technes trial search-web/v1 --harness my-harness
+<span class="p">$</span> technes decide search-web/v1
+<span class="p">$</span> technes stale --claims ../knowledge
+<span class="p">$</span> technes validate</code></pre>
+
+      <p>A skill is a directory whose <code>SKILL.md</code> declares technes/0.1, and stays an
+        ordinary Agent Skill to anything that has never heard of the profile. Its reasons are
+        references, never copies, so what they say stays where it can be corrected.</p>
+
+      <ul class="links">
+        <li><a href="https://github.com/nodelogicau/technes#readme">The specification</a></li>
+        <li><a href="https://github.com/nodelogicau/technes-cli">The CLI</a></li>
+        <li><a href="https://github.com/nodelogicau/technes/tree/main/docs/example">The example workspaces</a></li>
+        <li><a href="https://github.com/nodelogicau/technes-cli/releases/latest">Latest release</a></li>
+      </ul>
+
+      <p class="roadmap"><strong>Today:</strong> the profile, declared as technes/0.1, and
+        technes-cli v0.4.0, which writes, checks and serves it. &nbsp;&middot;&nbsp;
+        <strong>Open:</strong> the five questions building the tool raised, among them how
+        a person who keeps a skill after a reason was withdrawn can say so.
+        &nbsp;&middot;&nbsp; <strong>Later:</strong> a registry, and a benchmark.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>technes is an open profile from
+      <a href="https://github.com/nodelogicau">Node Logic</a>. The specification is
+      released under <a href="https://github.com/nodelogicau/technes/blob/main/LICENSE">CC0 1.0</a>,
+      and the CLI under the
+      <a href="https://github.com/nodelogicau/technes-cli/blob/main/LICENSE">MIT License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

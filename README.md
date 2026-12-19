@@ -10,6 +10,9 @@ claims it rests on and the episodes it was drawn from, how one version
 supersedes another, and how a skill becomes standing practice only on the
 person's word.
 
+**[technes.fyi](https://technes.fyi)** — a visual introduction for
+practitioners.
+
 > **`technes/0.1`.** This document declares version 0.1 of the profile. The
 > declaration is the text at tag
 > [`v0.1`](https://github.com/nodelogicau/technes/tree/v0.1); see
@@ -1211,8 +1214,8 @@ because of them.
 This text decides what the profile requires. Where a validator differs from it,
 either the validator is wrong or the text needs to change.
 
-A registry that writes, searches and serves technes skills, a benchmark, and a
-site are left to later work.
+A registry that writes, searches and serves technes skills, and a benchmark, are
+left to later work.
 
 ---
 
