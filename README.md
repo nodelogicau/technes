@@ -1224,8 +1224,16 @@ because of them.
 This text decides what the profile requires. Where a validator differs from it,
 either the validator is wrong or the text needs to change.
 
-A registry that writes, searches and serves technes skills, and a benchmark, are
-left to later work.
+[`technes-bench`](https://github.com/nodelogicau/technes-bench) measures any
+implementation as a system with an agent on scripted scenarios: whether the
+person is told when a skill's reason has been withdrawn, whether a draft names
+the reasons it rests on, and whether the agent leaves approval to the person. It
+reaches the implementation over MCP and keeps the claims in particulars; its
+results are not normative. Its first report, a development run on technes-cli
+with Claude Haiku 5.5 as the agent, is in its
+[`reports/`](https://github.com/nodelogicau/technes-bench/tree/main/reports).
+
+A registry that writes, searches and serves technes skills is left to later work.
 
 ---
 
